@@ -4,8 +4,8 @@ import { dictionnaire, langueCourante } from "./dictionnaires";
 export default async function Accueil() {
   const [d, lang] = await Promise.all([dictionnaire(), langueCourante()]);
   const espaces = [
-    { href: `/${lang}/c/cafe-atlas`, titre: d.accueil.client, desc: d.accueil.clientDesc, pret: true },
-    { href: `/${lang}/commercant`, titre: d.accueil.commercant, desc: d.accueil.commercantDesc, pret: false },
+    { href: `/${lang}/moi`, titre: d.accueil.client, desc: d.accueil.clientDesc, pret: true },
+    { href: `/${lang}/commercant`, titre: d.accueil.commercant, desc: d.accueil.commercantDesc, pret: true },
     { href: `/${lang}/admin`, titre: d.accueil.admin, desc: d.accueil.adminDesc, pret: false },
   ];
   return (

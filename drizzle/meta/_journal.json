@@ -15,6 +15,13 @@
       "when": 1797506159229,
       "tag": "0001_registre",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797509707134,
+      "tag": "0002_comptes",
+      "breakpoints": true
     }
   ]
 }

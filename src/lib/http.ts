@@ -1,0 +1,58 @@
+import "server-only";
+import { cookies, headers } from "next/headers";
+import { connection } from "next/server";
+import type { z } from "zod";
+import { db } from "@/db";
+import { ErreurCompte, lireSession } from "@/services/comptes";
+
+export const COOKIE_CLIENT = "fid_client";
+export const COOKIE_EMPLOYE = "fid_employe";
+
+const STATUTS: Record<ErreurCompte["code"], number> = {
+  telephone_invalide: 400, pin_invalide: 400, code_incorrect: 400, code_expire: 400,
+  pin_incorrect: 401, compte_bloque: 403, commerce_introuvable: 404, pin_deja_utilise: 409,
+  trop_tot: 429, trop_de_codes: 429, bloque: 429,
+};
+
+/** Lit et valide le corps JSON ; répond 400 si invalide. */
+export async function corps<T extends z.ZodType>(req: Request, schema: T): Promise<z.infer<T> | Response> {
+  const json = await req.json().catch(() => null);
+  const r = schema.safeParse(json);
+  return r.success ? r.data : Response.json({ erreur: "requete_invalide" }, { status: 400 });
+}
+
+export function reponseErreur(e: unknown): Response {
+  if (e instanceof ErreurCompte) return Response.json({ erreur: e.code, ...e.details }, { status: STATUTS[e.code] });
+  console.error(e);
+  return Response.json({ erreur: "erreur_serveur" }, { status: 500 });
+}
+
+export async function contexteRequete() {
+  const h = await headers();
+  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || undefined;
+  return { ip: ip && /^[\d.:a-fA-F]+$/.test(ip) ? ip : undefined, appareil: h.get("user-agent") ?? undefined };
+}
+
+export async function poserCookie(nom: string, jeton: string, expire: Date) {
+  (await cookies()).set(nom, jeton, {
+    httpOnly: true, sameSite: "lax", path: "/", expires: expire,
+    secure: process.env.NODE_ENV === "production",
+  });
+}
+
+/** Lit l'heure seulement au moment de la requête (exigence de Next.js avec cacheComponents). */
+async function lire(nom: string) {
+  const jeton = (await cookies()).get(nom)?.value;
+  await connection();
+  return lireSession(db(), jeton, new Date());
+}
+
+export async function sessionClient() {
+  const s = await lire(COOKIE_CLIENT);
+  return s?.type === "client" ? s : null;
+}
+
+export async function sessionEmploye() {
+  const s = await lire(COOKIE_EMPLOYE);
+  return s?.type === "employe" ? s : null;
+}
