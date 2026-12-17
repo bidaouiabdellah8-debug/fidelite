@@ -3,7 +3,18 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 1 (fondations) terminée
+## État : semaine 2 (comptes) terminée
+
+- Inscription du client en scannant le QR du comptoir : numéro marocain, prénom, choix SMS ou WhatsApp, case d'accord marketing non cochée par défaut (loi 09-08), code à 6 chiffres
+- Le compte, la carte chez ce commerce et le bonus de bienvenue sont créés en une fois ; le bonus n'est jamais donné deux fois
+- Codes : jamais stockés en clair, valables 10 minutes, usage unique, 5 essais puis blocage 15 minutes, 1 envoi par minute et 5 par heure (coût des SMS)
+- Employés : connexion par PIN (unique dans le commerce), rôles patron et serveur selon le tableau du document d'étude, 5 PIN faux bloquent 15 minutes
+- Sessions côté serveur (cookie httpOnly), déconnexion de l'appareil et déconnexion à distance d'un employé ; accès coupé dès qu'un employé est désactivé ou un commerce suspendu
+- Pages : inscription sur `/fr/c/<commerce>`, « Mes cartes » sur `/fr/moi`, espace commerçant sur `/fr/commercant`
+- API : `POST /api/auth/code`, `POST /api/auth/verifier`, `GET /api/moi/cartes`, `POST /api/employes/connexion`, `POST /api/deconnexion`
+- Envoi des codes : fournisseur « console » (code dans les logs) en attendant le choix d'un fournisseur SMS / WhatsApp Business
+
+## Semaine 1 (fondations)
 
 - Next.js 16 (application web installable, sans store) + PostgreSQL 16 + Drizzle ORM
 - Les 11 tables du document d'étude, avec le registre des points protégé par la base elle-même :
@@ -45,6 +56,7 @@ TEST_DATABASE_URL=postgres://postgres@localhost:5432/fidelite_test npm test
 # .env à côté du docker-compose.yml
 POSTGRES_PASSWORD=<mot de passe long>
 QR_SECRET=<32 caractères aléatoires ou plus>
+AUTH_SECRET=<32 caractères aléatoires ou plus>
 
 docker compose up -d --build    # base + migrations + démo + appli sur le port 3000
 ```
@@ -66,7 +78,6 @@ tests/                   tests du registre et de la logique
 
 ## Prochaines étapes (plan du document d'étude)
 
-- Semaine 2 : comptes (inscription client par code SMS ou WhatsApp, connexion employé par PIN, rôles)
 - Semaines 3-4 : points (QR signé, scan + montant, plafonds, délai entre gains, annulation)
 - Semaine 5 : récompenses (échange par QR à usage unique, expiration automatique)
 - Semaine 6 : tableaux de bord et alertes de fraude

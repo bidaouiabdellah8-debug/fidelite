@@ -11,6 +11,11 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 | [Loyverse](https://help.loyverse.com/help/how-customer-loyalty-program) | Caisse gratuite : points = pourcentage de l'achat, 1 point = 1 unité de remise | Écarté : c'est du cashback (comme Kenz'up). Notre choix reste « points contre produits » | — |
 | [Kenz'up](https://apps.apple.com/ma/app/kenzup/id1518977114) (Maroc) | Cashback 1 point = 1 DH sur un grand réseau | Notre différence : le commerçant choisit ses produits offerts et garde son programme | — |
 
+## Semaine 2 (comptes)
+- **Stamp Me** : vérification du numéro par code à usage unique pour empêcher les comptes en double ; blocage d'un client ou d'un employé → `codes_verification`, `clients.bloque`, `employes.actif`.
+- **Square Loyalty** : le client s'inscrit avec son seul numéro de mobile, au moment de payer → formulaire en une étape sur la page du QR comptoir.
+- **Document d'étude** (« Vol de compte client », « Téléphone du commerce volé ») : 5 essais puis 15 minutes de blocage ; session liée à l'appareil et révocable → `sessions.revoque_le`.
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

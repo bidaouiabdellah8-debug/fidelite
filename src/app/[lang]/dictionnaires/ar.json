@@ -1,8 +1,11 @@
 {
-  "app": { "nom": "وفاء", "slogan": "زبناؤك يرجعون، ونقاطك تكافئهم." },
+  "app": {
+    "nom": "وفاء",
+    "slogan": "زبناؤك يرجعون، ونقاطك تكافئهم."
+  },
   "accueil": {
     "titre": "منصة الوفاء للمقاهي ومحلات الحي",
-    "client": "فضاء الزبون",
+    "client": "البطاقات ديالي",
     "clientDesc": "بطاقتي، رمز QR ديالي، الهدايا ديالي",
     "commercant": "فضاء التاجر",
     "commercantDesc": "سكاني، عطي النقاط، قدّم الهدايا",
@@ -19,5 +22,75 @@
     "introuvable": "هاد المحل ما كاينش.",
     "chargement": "كيتحمّل…"
   },
-  "langue": { "changer": "Français", "code": "fr" }
+  "langue": {
+    "changer": "Français",
+    "code": "fr"
+  },
+  "inscription": {
+    "titre": "التسجيل في 30 ثانية",
+    "telephone": "رقم الهاتف",
+    "telephoneAide": "مثلا 06 12 34 56 78",
+    "prenom": "الاسم (اختياري)",
+    "canal": "توصل بالرمز عبر",
+    "sms": "SMS",
+    "whatsapp": "واتساب",
+    "accord": "أوافق على التوصل بعروض هاد المحل (نقدر نبدّل فأي وقت)",
+    "recevoirCode": "صيفطو ليا الرمز",
+    "code": "الرمز اللي وصلك (6 أرقام)",
+    "valider": "تأكيد",
+    "renvoyer": "بدّل الرقم",
+    "bienvenue": "مرحبا! البطاقة ديالك واجدة.",
+    "bonus": "+{n} نقطة ديال الترحيب",
+    "voirCarte": "شوف البطاقة ديالي",
+    "dejaInscrit": "فرحانين برجوعك!",
+    "mentions": "الرقم ديالك كيتستعمل غير للبطاقة ديال الوفاء (قانون 09-08). تقدر تطلب حذف الحساب ديالك فأي وقت."
+  },
+  "moi": {
+    "titre": "البطاقات ديالي",
+    "aucune": "ما عندك حتى بطاقة. سكاني رمز QR فالمقهى باش تسجل.",
+    "nonConnecte": "سكاني رمز QR اللي فالكونطوار باش تصاوب البطاقة ديالك.",
+    "solde": "{n} نقطة",
+    "manque": "باقي ليك {n} نقطة باش تاخد: {nom}",
+    "disponible": "متوفر دابا: {nom}",
+    "deconnexion": "خروج",
+    "bonjour": "مرحبا {prenom}"
+  },
+  "commercant": {
+    "connexion": "دخول الخدّام",
+    "commerce": "معرّف المحل",
+    "pin": "الرمز السري PIN",
+    "entrer": "دخول",
+    "connecte": "{nom} · {role}",
+    "patron": "مول المحل",
+    "serveur": "سرباي",
+    "actions": "الخدمات ديالك",
+    "semaine3": "السكان والنقاط جايين فالمرحلة الجاية.",
+    "deconnexion": "سالات الخدمة (خروج)",
+    "a": {
+      "donnerPoints": "سكاني وعطي النقاط",
+      "validerEchange": "قدّم هدية",
+      "annulerTransaction": "لغي عملية ديال اليوم",
+      "gererRecompenses": "تسيير الهدايا",
+      "reglerPoints": "إعدادات النقاط",
+      "voirStatistiques": "الإحصائيات والزبناء",
+      "gererEmployes": "الخدّام والرموز",
+      "envoyerMessages": "رسائل للزبناء",
+      "gererAbonnement": "الاشتراك"
+    }
+  },
+  "erreurs": {
+    "telephone_invalide": "رقم مغربي غير صحيح.",
+    "trop_tot": "تسنّى دقيقة قبل ما تطلب رمز جديد.",
+    "trop_de_codes": "طلبتي بزاف ديال الرموز. عاود من بعد ساعة.",
+    "bloque": "بزاف ديال المحاولات. عاود من بعد 15 دقيقة.",
+    "compte_bloque": "هاد الحساب موقوف. تواصل مع المحل.",
+    "code_expire": "الرمز سالا. طلب واحد جديد.",
+    "code_incorrect": "الرمز غالط. باقي ليك {essaisRestants} محاولات.",
+    "commerce_introuvable": "المحل ما كاينش.",
+    "pin_incorrect": "PIN غالط.",
+    "pin_invalide": "PIN خاصو يكون من 4 حتى 6 أرقام.",
+    "requete_invalide": "المعلومات غير صحيحة.",
+    "erreur_serveur": "وقع مشكل، عاود.",
+    "reseau": "ما كاينش الاتصال. عاود."
+  }
 }
