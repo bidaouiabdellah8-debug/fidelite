@@ -1,0 +1,16 @@
+# Systèmes de référence étudiés et ce qu'on en reprend
+
+Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais commerçants.
+
+| Référence | Ce qu'elle fait | Ce qu'on reprend | Où dans le code |
+|---|---|---|---|
+| [Square Loyalty](https://squareup.com/help/gb/en/article/5744) | Inscription par numéro de mobile ; programme « au montant », « à la visite », par article ou catégorie ; récompense « produit offert » ; expiration au bout de N mois avec SMS 14 jours avant | Deux modes de gain (`montant`, `visite`), récompenses = produits offerts, rappel 14 jours avant expiration | `regles_points.mode`, `rappel_expiration_jours` |
+| [Square Loyalty API](https://developer.squareup.com/docs/loyalty-api/loyalty-rewards) | Une récompense passe par les états émise → utilisée ou supprimée ; les points sont réservés à la création et rendus si elle est supprimée | Cycle de vie de l'échange (`en_attente` → `valide` / `annule` / `expire`), prix figé au moment de la demande | `echanges.statut`, `echanges.prix_points` |
+| [Stamp Me](https://help.stampme.com/en/articles/6204197-how-to-prevent-misuse-with-stamping-and-reward-redemptions) | Carte tampon digitale pour cafés : OTP à l'inscription, codes à usage unique, bons animés et horodatés contre les captures d'écran, délai minimum entre deux tampons, blocage d'un client ou d'un employé | Délai entre deux gains, téléphone vérifié, blocage client, QR d'échange à usage unique et limité dans le temps | `delai_entre_gains_minutes`, `clients.telephone_verifie_le`, `clients.bloque`, `echanges.expire_le` |
+| [Starbucks Rewards 2026](https://about.starbucks.com/press/2026/starbucks-unveils-reimagined-loyalty-program-to-deliver-more-meaningful-value-personalization-and-engagement-to-members/) | 1 étoile par dollar ; paliers de récompenses à 25, 60, 100, 200, 300, 400 étoiles ; étoiles valables 6 mois, prolongées par chaque activité ; niveaux Green / Gold / Reserve | Catalogue en paliers (café 120, jus 150, petit-déjeuner 300), validité glissante depuis la dernière visite. Les niveaux viendront après le pilote | `recompenses.prix_points`, `cartes.derniere_visite_le`, `regles_points.validite_mois` |
+| [Loyverse](https://help.loyverse.com/help/how-customer-loyalty-program) | Caisse gratuite : points = pourcentage de l'achat, 1 point = 1 unité de remise | Écarté : c'est du cashback (comme Kenz'up). Notre choix reste « points contre produits » | — |
+| [Kenz'up](https://apps.apple.com/ma/app/kenzup/id1518977114) (Maroc) | Cashback 1 point = 1 DH sur un grand réseau | Notre différence : le commerçant choisit ses produits offerts et garde son programme | — |
+
+## Ce qui n'est pas repris (et pourquoi)
+- **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
+- **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

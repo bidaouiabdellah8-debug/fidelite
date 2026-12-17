@@ -1,0 +1,23 @@
+{
+  "app": { "nom": "وفاء", "slogan": "زبناؤك يرجعون، ونقاطك تكافئهم." },
+  "accueil": {
+    "titre": "منصة الوفاء للمقاهي ومحلات الحي",
+    "client": "فضاء الزبون",
+    "clientDesc": "بطاقتي، رمز QR ديالي، الهدايا ديالي",
+    "commercant": "فضاء التاجر",
+    "commercantDesc": "سكاني، عطي النقاط، قدّم الهدايا",
+    "admin": "لوحة الإدارة",
+    "adminDesc": "المحلات، النشاط، التنبيهات",
+    "bientot": "متوفر في الأسابيع الجاية"
+  },
+  "commerce": {
+    "inscription": "سكاني، سجّل وربح {bonus} نقطة",
+    "regle": "{taux} نقطة على كل درهم",
+    "regleVisite": "{points} نقطة على كل زيارة",
+    "catalogue": "الهدايا",
+    "points": "{n} نقطة",
+    "introuvable": "هاد المحل ما كاينش.",
+    "chargement": "كيتحمّل…"
+  },
+  "langue": { "changer": "Français", "code": "fr" }
+}

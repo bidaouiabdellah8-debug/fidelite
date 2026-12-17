@@ -1,0 +1,330 @@
+/**
+ * Schéma de la base (semaine 1).
+ *
+ * Règle d'or (doc d'étude, section « Base de données ») : le solde n'est jamais
+ * modifié directement. Chaque gain / échange / annulation / bonus / expiration
+ * est une ligne de `mouvements` ; `cartes.solde` n'est qu'un cache, tenu à jour
+ * par un trigger PostgreSQL (voir drizzle/0001_registre.sql).
+ *
+ * Références utilisées pour les choix :
+ * - Square Loyalty : règles « au montant » ou « à la visite », récompenses
+ *   « produit offert », statut de récompense émis / utilisé / supprimé,
+ *   rappel SMS 14 jours avant expiration.
+ * - Stamp Me : délai minimum entre deux gains, vérification du numéro par OTP,
+ *   blocage d'un client ou d'un employé.
+ * - Starbucks Rewards (2026) : validité glissante (prolongée par chaque visite).
+ */
+import { sql } from "drizzle-orm";
+import {
+  type AnyPgColumn,
+  bigint,
+  bigserial,
+  boolean,
+  check,
+  doublePrecision,
+  index,
+  inet,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+  date,
+} from "drizzle-orm/pg-core";
+
+// ---------- Énumérations ----------
+
+export const langueEnum = pgEnum("langue", ["fr", "ar"]);
+export const typeCommerceEnum = pgEnum("type_commerce", [
+  "cafe",
+  "boulangerie",
+  "coiffeur",
+  "snack",
+  "lavage_auto",
+  "restaurant",
+  "boutique",
+  "autre",
+]);
+export const formuleEnum = pgEnum("formule", ["decouverte", "standard", "pro"]);
+export const statutCommercantEnum = pgEnum("statut_commercant", [
+  "essai",
+  "actif",
+  "suspendu",
+]);
+export const roleEmployeEnum = pgEnum("role_employe", ["patron", "serveur"]);
+/** « montant » = 1 pt par DH (défaut du doc) ; « visite » = carte tampon digitale (Square, Stamp Me). */
+export const modeGainEnum = pgEnum("mode_gain", ["montant", "visite"]);
+export const typeMouvementEnum = pgEnum("type_mouvement", [
+  "gain",
+  "echange",
+  "annulation",
+  "bonus",
+  "expiration",
+  "ajustement",
+]);
+export const statutEchangeEnum = pgEnum("statut_echange", [
+  "en_attente",
+  "valide",
+  "annule",
+  "expire",
+]);
+export const statutPaiementEnum = pgEnum("statut_paiement", [
+  "gratuit",
+  "en_attente",
+  "paye",
+  "en_retard",
+]);
+
+const horodatage = () =>
+  timestamp({ withTimezone: true }).notNull().defaultNow();
+
+// ---------- Tables ----------
+
+/** Une personne, valable chez tous les commerçants. */
+export const clients = pgTable("clients", {
+  id: uuid().primaryKey().defaultRandom(),
+  /** Format E.164, ex. +212612345678 */
+  telephone: varchar({ length: 16 }).notNull().unique(),
+  prenom: varchar({ length: 80 }),
+  langue: langueEnum().notNull().default("fr"),
+  /** Loi 09-08 : consentement explicite et daté pour la prospection. */
+  accordMarketing: boolean().notNull().default(false),
+  accordMarketingLe: timestamp({ withTimezone: true }),
+  telephoneVerifieLe: timestamp({ withTimezone: true }),
+  bloque: boolean().notNull().default(false),
+  inscritLe: horodatage(),
+  /** Droit à l'effacement : on anonymise au lieu de casser le registre. */
+  supprimeLe: timestamp({ withTimezone: true }),
+});
+
+/** Un commerce abonné. */
+export const commercants = pgTable("commercants", {
+  id: uuid().primaryKey().defaultRandom(),
+  nom: varchar({ length: 120 }).notNull(),
+  /** Partie d'URL publique : /c/cafe-atlas (page d'inscription du QR comptoir). */
+  slug: varchar({ length: 80 }).notNull().unique(),
+  ville: varchar({ length: 80 }).notNull(),
+  quartier: varchar({ length: 80 }),
+  type: typeCommerceEnum().notNull().default("cafe"),
+  formule: formuleEnum().notNull().default("decouverte"),
+  statut: statutCommercantEnum().notNull().default("essai"),
+  telephoneContact: varchar({ length: 16 }),
+  creeLe: horodatage(),
+});
+
+/** Une adresse d'un commerçant (plusieurs boutiques possibles). */
+export const boutiques = pgTable(
+  "boutiques",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    commercantId: uuid()
+      .notNull()
+      .references(() => commercants.id, { onDelete: "restrict" }),
+    nom: varchar({ length: 120 }),
+    adresse: text(),
+    latitude: doublePrecision(),
+    longitude: doublePrecision(),
+    active: boolean().notNull().default(true),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.commercantId)],
+);
+
+/** Savoir qui a donné chaque point. */
+export const employes = pgTable(
+  "employes",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    boutiqueId: uuid()
+      .notNull()
+      .references(() => boutiques.id, { onDelete: "restrict" }),
+    nom: varchar({ length: 80 }).notNull(),
+    /** Jamais le PIN en clair : hachage scrypt (voir src/lib/pin.ts). */
+    pinHash: text().notNull(),
+    role: roleEmployeEnum().notNull().default("serveur"),
+    actif: boolean().notNull().default(true),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.boutiqueId)],
+);
+
+/** Les réglages de chaque commerce (une ligne par commerçant). */
+export const reglesPoints = pgTable(
+  "regles_points",
+  {
+    commercantId: uuid()
+      .primaryKey()
+      .references(() => commercants.id, { onDelete: "cascade" }),
+    mode: modeGainEnum().notNull().default("montant"),
+    /** Mode « montant » : points gagnés par dirham (doc : 1). */
+    pointsParDirham: numeric({ precision: 6, scale: 2 }).notNull().default("1"),
+    /** Mode « visite » : points (tampons) par passage. */
+    pointsParVisite: integer().notNull().default(1),
+    /** Pas de points sous ce montant (doc : 5 DH). */
+    minimumAchatDh: numeric({ precision: 10, scale: 2 }).notNull().default("5"),
+    /** Plafond de montant par ticket (anti « montant gonflé »). */
+    plafondTicketDh: numeric({ precision: 10, scale: 2 }).notNull().default("500"),
+    /** Plafond de points gagnés par carte et par jour. */
+    plafondPointsJour: integer().notNull().default(500),
+    /** Délai minimum entre deux gains d'une même carte (Stamp Me, doc : 10 min). */
+    delaiEntreGainsMinutes: integer().notNull().default(10),
+    /** Points perdus après N mois sans visite (doc : 6 à 12 mois ; Starbucks : 6). */
+    validiteMois: integer().notNull().default(12),
+    /** Rappel N jours avant expiration (Square : 14 jours). */
+    rappelExpirationJours: integer().notNull().default(14),
+    bonusBienvenue: integer().notNull().default(20),
+    misAJourLe: horodatage(),
+  },
+  (t) => [
+    check("regles_positives", sql`${t.pointsParDirham} > 0 AND ${t.pointsParVisite} > 0 AND ${t.validiteMois} > 0`),
+  ],
+);
+
+/** Le catalogue de produits offerts. */
+export const recompenses = pgTable(
+  "recompenses",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    commercantId: uuid()
+      .notNull()
+      .references(() => commercants.id, { onDelete: "restrict" }),
+    nom: varchar({ length: 120 }).notNull(),
+    nomAr: varchar({ length: 120 }),
+    photoUrl: text(),
+    prixPoints: integer().notNull(),
+    actif: boolean().notNull().default(true),
+    /** Facultatif : null = illimité. */
+    stock: integer(),
+    creeLe: horodatage(),
+  },
+  (t) => [
+    index().on(t.commercantId),
+    check("prix_positif", sql`${t.prixPoints} > 0`),
+  ],
+);
+
+/** Un client chez un commerçant. Le solde est un cache recalculable. */
+export const cartes = pgTable(
+  "cartes",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    clientId: uuid()
+      .notNull()
+      .references(() => clients.id, { onDelete: "restrict" }),
+    commercantId: uuid()
+      .notNull()
+      .references(() => commercants.id, { onDelete: "restrict" }),
+    /** Mis à jour uniquement par le trigger sur `mouvements`. */
+    solde: integer().notNull().default(0),
+    derniereVisiteLe: timestamp({ withTimezone: true }),
+    creeLe: horodatage(),
+  },
+  (t) => [
+    uniqueIndex().on(t.clientId, t.commercantId),
+    index().on(t.commercantId),
+    check("solde_non_negatif", sql`${t.solde} >= 0`),
+  ],
+);
+
+/** Le registre : on ajoute, on n'efface jamais (trigger d'interdiction). */
+export const mouvements = pgTable(
+  "mouvements",
+  {
+    id: bigserial({ mode: "number" }).primaryKey(),
+    carteId: uuid()
+      .notNull()
+      .references(() => cartes.id, { onDelete: "restrict" }),
+    type: typeMouvementEnum().notNull(),
+    /** + pour gain/bonus, − pour échange/expiration ; annulation = inverse du mouvement annulé. */
+    points: integer().notNull(),
+    montantDh: numeric({ precision: 10, scale: 2 }),
+    employeId: uuid().references(() => employes.id, { onDelete: "restrict" }),
+    boutiqueId: uuid().references(() => boutiques.id, { onDelete: "restrict" }),
+    /** Pour une annulation : le mouvement annulé. */
+    annuleMouvementId: bigint({ mode: "number" }).references((): AnyPgColumn => mouvements.id),
+    echangeId: uuid().references(() => echanges.id),
+    /** Clé unique envoyée par l'appareil : un achat n'est jamais compté deux fois. */
+    cleUnique: varchar({ length: 64 }).notNull().unique(),
+    note: text(),
+    creeLe: horodatage(),
+  },
+  (t) => [
+    index().on(t.carteId, t.creeLe),
+    index().on(t.employeId, t.creeLe),
+    uniqueIndex("mouvements_une_annulation_par_mouvement")
+      .on(t.annuleMouvementId)
+      .where(sql`${t.annuleMouvementId} IS NOT NULL`),
+    check("points_non_nuls", sql`${t.points} <> 0`),
+    check(
+      "signe_coherent",
+      sql`(${t.type} IN ('gain','bonus') AND ${t.points} > 0)
+       OR (${t.type} IN ('echange','expiration') AND ${t.points} < 0)
+       OR ${t.type} IN ('annulation','ajustement')`,
+    ),
+  ],
+);
+
+/** Le suivi de chaque produit offert. */
+export const echanges = pgTable(
+  "echanges",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    carteId: uuid()
+      .notNull()
+      .references(() => cartes.id, { onDelete: "restrict" }),
+    recompenseId: uuid()
+      .notNull()
+      .references(() => recompenses.id, { onDelete: "restrict" }),
+    /** Prix figé au moment de la demande. */
+    prixPoints: integer().notNull(),
+    statut: statutEchangeEnum().notNull().default("en_attente"),
+    /** Code pour le client sans smartphone (dicté au serveur). */
+    codeConfirmation: varchar({ length: 8 }),
+    /** QR d'échange valable 5 minutes. */
+    expireLe: timestamp({ withTimezone: true }).notNull(),
+    valideParEmployeId: uuid().references(() => employes.id),
+    valideLe: timestamp({ withTimezone: true }),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.carteId), index().on(t.statut, t.expireLe)],
+);
+
+/** La facturation. */
+export const abonnements = pgTable(
+  "abonnements",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    commercantId: uuid()
+      .notNull()
+      .references(() => commercants.id, { onDelete: "restrict" }),
+    formule: formuleEnum().notNull(),
+    debut: date().notNull(),
+    fin: date(),
+    montantDh: numeric({ precision: 10, scale: 2 }).notNull().default("0"),
+    statutPaiement: statutPaiementEnum().notNull().default("en_attente"),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.commercantId)],
+);
+
+/** Trace de toutes les actions sensibles (append-only, comme `mouvements`). */
+export const journal = pgTable(
+  "journal",
+  {
+    id: bigserial({ mode: "number" }).primaryKey(),
+    /** ex. "employe:<uuid>", "admin:abdo", "client:<uuid>", "systeme" */
+    acteur: varchar({ length: 80 }).notNull(),
+    action: varchar({ length: 80 }).notNull(),
+    cible: varchar({ length: 120 }),
+    details: jsonb(),
+    adresseIp: inet(),
+    appareil: text(),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.creeLe), index().on(t.acteur)],
+);

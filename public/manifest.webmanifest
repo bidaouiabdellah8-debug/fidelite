@@ -1,0 +1,9 @@
+{
+  "name": "Fidélité",
+  "short_name": "Fidélité",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafaf9",
+  "theme_color": "#0f766e",
+  "icons": []
+}

@@ -1,0 +1,38 @@
+# Serveur de test : `docker compose up -d --build`
+# La base n'est jamais exposée sur internet (pas de « ports » sur db).
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fidelite
+      POSTGRES_USER: fidelite
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fidelite"]
+      interval: 5s
+      retries: 10
+
+  migrer:
+    build: { context: ., target: build }
+    command: ["sh", "-c", "npm run db:migrer && npm run db:demo"]
+    environment:
+      DATABASE_URL: postgres://fidelite:${POSTGRES_PASSWORD}@db:5432/fidelite
+    depends_on:
+      db: { condition: service_healthy }
+
+  app:
+    build: { context: ., target: app }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://fidelite:${POSTGRES_PASSWORD}@db:5432/fidelite
+      QR_SECRET: ${QR_SECRET:?définir QR_SECRET dans .env}
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrer: { condition: service_completed_successfully }
+
+volumes:
+  donnees:

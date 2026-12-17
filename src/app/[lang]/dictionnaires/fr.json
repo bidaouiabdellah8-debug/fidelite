@@ -1,0 +1,23 @@
+{
+  "app": { "nom": "Fidélité", "slogan": "Vos clients reviennent, vos points les récompensent." },
+  "accueil": {
+    "titre": "Plateforme de fidélité pour cafés et commerces de quartier",
+    "client": "Espace client",
+    "clientDesc": "Ma carte, mon QR, mes récompenses",
+    "commercant": "Espace commerçant",
+    "commercantDesc": "Scanner, donner des points, servir les récompenses",
+    "admin": "Console administrateur",
+    "adminDesc": "Commerces, activité, alertes",
+    "bientot": "Disponible dans les prochaines semaines"
+  },
+  "commerce": {
+    "inscription": "Scannez, inscrivez-vous et gagnez {bonus} points",
+    "regle": "{taux} point par dirham dépensé",
+    "regleVisite": "{points} point par visite",
+    "catalogue": "Récompenses",
+    "points": "{n} points",
+    "introuvable": "Ce commerce n'existe pas.",
+    "chargement": "Chargement…"
+  },
+  "langue": { "changer": "العربية", "code": "ar" }
+}
