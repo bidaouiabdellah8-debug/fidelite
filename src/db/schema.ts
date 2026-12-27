@@ -222,6 +222,14 @@ export const cartes = pgTable(
     /** Mis à jour uniquement par le trigger sur `mouvements`. */
     solde: integer().notNull().default(0),
     derniereVisiteLe: timestamp({ withTimezone: true }),
+    /**
+     * Accord pour recevoir les offres DE CE commerce (loi 09-08 : consentement
+     * préalable, retirable à tout moment). La case du formulaire dit « ce commerce » :
+     * l'accord se donne donc carte par carte, jamais pour tous les commerces.
+     */
+    accordOffres: boolean().notNull().default(false),
+    /** Date du dernier changement d'accord (preuve ; l'historique complet est dans `journal`). */
+    accordOffresLe: timestamp({ withTimezone: true }),
     creeLe: horodatage(),
   },
   (t) => [
@@ -398,4 +406,35 @@ export const echecsPin = pgTable(
     creeLe: horodatage(),
   },
   (t) => [index().on(t.commercantId, t.creeLe)],
+);
+
+// ---------- Offres (après la semaine 3) ----------
+
+/**
+ * Une offre écrite une fois par le patron, avec une date de fin. Elle s'affiche
+ * dans « Mes cartes » des clients qui ont accepté les offres de ce commerce
+ * (et plus tard sur leur carte Google Wallet).
+ */
+export const offres = pgTable(
+  "offres",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    commercantId: uuid()
+      .notNull()
+      .references(() => commercants.id, { onDelete: "restrict" }),
+    titre: varchar({ length: 60 }).notNull(),
+    titreAr: varchar({ length: 60 }),
+    details: varchar({ length: 280 }),
+    detailsAr: varchar({ length: 280 }),
+    debutLe: timestamp({ withTimezone: true }).notNull(),
+    finLe: timestamp({ withTimezone: true }).notNull(),
+    creeParEmployeId: uuid().references(() => employes.id, { onDelete: "restrict" }),
+    /** Retirée avant la fin par le patron. */
+    retireeLe: timestamp({ withTimezone: true }),
+    creeLe: horodatage(),
+  },
+  (t) => [
+    index().on(t.commercantId, t.finLe),
+    check("offre_dates", sql`${t.finLe} > ${t.debutLe}`),
+  ],
 );

@@ -94,7 +94,11 @@
     "deja_annule": "Déjà annulé.",
     "hors_journee": "On ne peut annuler que les opérations du jour.",
     "solde_insuffisant": "Le client a déjà utilisé ces points : annulation impossible.",
-    "non_connecte": "Session terminée, reconnectez-vous."
+    "non_connecte": "Session terminée, reconnectez-vous.",
+    "offre_invalide": "Offre invalide : vérifiez le titre (3 caractères minimum) et la date de fin (60 jours maximum).",
+    "trop_d_offres": "Maximum {max} offres en cours.",
+    "offre_introuvable": "Offre introuvable.",
+    "carte_introuvable": "Carte introuvable."
   },
   "qr": {
     "titre": "Mon QR",
@@ -127,5 +131,24 @@
     "non": "Non",
     "par": "par {nom}",
     "annulation": "Annulation"
+  },
+  "offres": {
+    "titre": "Offres",
+    "jusquau": "Jusqu'au {date}",
+    "accepter": "Recevoir les offres de ce commerce",
+    "refuser": "Ne plus recevoir les offres de ce commerce",
+    "sansAccord": "Vous ne recevez pas les offres de ce commerce.",
+    "gerer": "Offres aux clients",
+    "clientsQuiAcceptent": "{n} clients acceptent vos offres",
+    "aucune": "Aucune offre en cours.",
+    "nouvelle": "Nouvelle offre",
+    "champTitre": "Titre (ex. Thé offert de 15 h à 18 h)",
+    "champTitreAr": "Titre en arabe (facultatif)",
+    "champDetails": "Détails (facultatif)",
+    "champFin": "Fin de l'offre",
+    "publier": "Publier",
+    "retirer": "Retirer",
+    "aVenir": "Commence le {date}",
+    "promesse": "Visible dans « Mes cartes » des clients qui ont accepté vos offres."
   }
 }

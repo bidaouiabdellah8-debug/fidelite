@@ -3,7 +3,16 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 3 (gagner des points) terminée
+## État : offres dans l'appli web
+
+- Le patron publie une offre (titre en français, en arabe en option, détails, date de fin, 60 jours au plus, 5 offres en cours au plus) et voit combien de clients la verront
+- Elle s'affiche dans « Mes cartes », seulement pour les clients qui ont accepté les offres **de ce commerce**
+- L'accord se donne carte par carte (la case du formulaire dit « ce commerce ») et se retire d'un bouton sur la carte ; chaque changement est tracé
+- Aucune position n'est reçue ni stockée
+- API : `GET/POST /api/offres`, `POST /api/offres/{id}/retirer`, `POST /api/moi/cartes/{id}/offres`
+- À venir : notification à l'approche sur Android avec Google Wallet ; iPhone plus tard (abonnement Apple)
+
+## Semaine 3 (gagner des points)
 
 - **Mon QR** (`/fr/moi/qr`) : QR personnel signé, valable 2 minutes, renouvelé tout seul ; une capture d'écran ne sert à rien
 - **Caisse** (`/fr/commercant`) : scanner le QR avec la caméra ou taper le numéro, taper le montant, « +36 points » en grand avec le solde et la prochaine récompense

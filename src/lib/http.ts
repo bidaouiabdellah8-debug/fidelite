@@ -5,6 +5,7 @@ import type { z } from "zod";
 import { db } from "@/db";
 import { ErreurCompte, lireSession } from "@/services/comptes";
 import { ErreurPoints } from "@/services/points";
+import { ErreurOffre } from "@/services/offres";
 
 export const COOKIE_CLIENT = "fid_client";
 export const COOKIE_EMPLOYE = "fid_employe";
@@ -31,6 +32,10 @@ const STATUTS_POINTS: Record<ErreurPoints["code"], number> = {
 
 export function reponseErreur(e: unknown): Response {
   if (e instanceof ErreurCompte) return Response.json({ erreur: e.code, ...e.details }, { status: STATUTS[e.code] });
+  if (e instanceof ErreurOffre) {
+    const statut = { interdit: 403, offre_invalide: 400, trop_d_offres: 409, offre_introuvable: 404, carte_introuvable: 404 }[e.code];
+    return Response.json({ erreur: e.code, ...e.details }, { status: statut });
+  }
   if (e instanceof ErreurPoints) return Response.json({ erreur: e.code, ...e.details }, { status: STATUTS_POINTS[e.code] });
   console.error(e);
   return Response.json({ erreur: "erreur_serveur" }, { status: 500 });

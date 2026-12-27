@@ -5,6 +5,7 @@ import { BoutonDeconnexion } from "../../deconnexion";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../dictionnaires";
 import { Caisse } from "./caisse";
 import { ConnexionEmploye } from "./connexion";
+import { Offres } from "./offres";
 
 async function Espace({ d, lang }: { d: Dictionnaire; lang: Langue }) {
   const session = await sessionEmploye();
@@ -19,6 +20,9 @@ async function Espace({ d, lang }: { d: Dictionnaire; lang: Langue }) {
       <div className="mb-8">
         <Caisse d={{ caisse: d.caisse, erreurs: d.erreurs }} patron={employe.role === "patron"} lang={lang} />
       </div>
+      {employe.role === "patron" && (
+        <div className="mb-8"><Offres d={{ offres: d.offres, erreurs: d.erreurs }} lang={lang} /></div>
+      )}
       <BoutonDeconnexion type="employe" texte={d.commercant.deconnexion} />
     </>
   );

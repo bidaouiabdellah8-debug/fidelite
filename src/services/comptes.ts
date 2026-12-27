@@ -144,7 +144,15 @@ export async function verifierCode(
     }
 
     let carte: { id: string; bonus: number } | null = null;
-    if (p.commerceSlug) carte = await rejoindreCommerce(tx as unknown as Db, client.id, p.commerceSlug, maintenant);
+    if (p.commerceSlug) {
+      carte = await rejoindreCommerce(tx as unknown as Db, client.id, p.commerceSlug, maintenant);
+      // La case porte sur « ce commerce » : l'accord est enregistré sur cette carte seulement.
+      // Case non cochée par un client déjà inscrit : on ne retire pas un accord donné avant.
+      if (accord) {
+        await tx.update(s.cartes).set({ accordOffres: true, accordOffresLe: maintenant })
+          .where(and(eq(s.cartes.id, carte.id), eq(s.cartes.accordOffres, false)));
+      }
+    }
 
     const jeton = jetonAleatoire();
     await tx.insert(s.sessions).values({
@@ -154,7 +162,7 @@ export async function verifierCode(
     await tx.insert(s.journal).values({
       acteur: `client:${client.id}`, action: nouveauClient ? "client.inscrit" : "client.connecte",
       cible: carte ? `carte:${carte.id}` : null,
-      details: nouveauClient ? { accordMarketing: accord } : null, adresseIp: p.ip, appareil: p.appareil?.slice(0, 300),
+      details: { accordOffres: accord }, adresseIp: p.ip, appareil: p.appareil?.slice(0, 300),
     });
     return { jeton, clientId: client.id, nouveauClient, carte };
   });
