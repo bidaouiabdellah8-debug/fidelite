@@ -1,8 +1,11 @@
 {
-  "app": { "nom": "Fidélité", "slogan": "Vos clients reviennent, vos points les récompensent." },
+  "app": {
+    "nom": "Fidélité",
+    "slogan": "Vos clients reviennent, vos points les récompensent."
+  },
   "accueil": {
     "titre": "Plateforme de fidélité pour cafés et commerces de quartier",
-    "client": "Espace client",
+    "client": "Mes cartes",
     "clientDesc": "Ma carte, mon QR, mes récompenses",
     "commercant": "Espace commerçant",
     "commercantDesc": "Scanner, donner des points, servir les récompenses",
@@ -19,5 +22,75 @@
     "introuvable": "Ce commerce n'existe pas.",
     "chargement": "Chargement…"
   },
-  "langue": { "changer": "العربية", "code": "ar" }
+  "langue": {
+    "changer": "العربية",
+    "code": "ar"
+  },
+  "inscription": {
+    "titre": "Inscription en 30 secondes",
+    "telephone": "Numéro de téléphone",
+    "telephoneAide": "Ex. 06 12 34 56 78",
+    "prenom": "Prénom (facultatif)",
+    "canal": "Recevoir le code par",
+    "sms": "SMS",
+    "whatsapp": "WhatsApp",
+    "accord": "J'accepte de recevoir les offres de ce commerce (modifiable à tout moment)",
+    "recevoirCode": "Recevoir mon code",
+    "code": "Code reçu (6 chiffres)",
+    "valider": "Valider",
+    "renvoyer": "Changer de numéro",
+    "bienvenue": "Bienvenue ! Votre carte est prête.",
+    "bonus": "+{n} points de bienvenue",
+    "voirCarte": "Voir ma carte",
+    "dejaInscrit": "Content de vous revoir !",
+    "mentions": "Votre numéro sert uniquement à votre carte de fidélité (loi 09-08). Vous pouvez demander la suppression de votre compte à tout moment."
+  },
+  "moi": {
+    "titre": "Mes cartes",
+    "aucune": "Pas encore de carte. Scannez le QR affiché dans votre café pour vous inscrire.",
+    "nonConnecte": "Scannez le QR affiché au comptoir de votre café pour créer votre carte.",
+    "solde": "{n} points",
+    "manque": "Encore {n} points pour : {nom}",
+    "disponible": "Disponible maintenant : {nom}",
+    "deconnexion": "Se déconnecter",
+    "bonjour": "Bonjour {prenom}"
+  },
+  "commercant": {
+    "connexion": "Connexion employé",
+    "commerce": "Identifiant du commerce",
+    "pin": "Code PIN",
+    "entrer": "Entrer",
+    "connecte": "{nom} · {role}",
+    "patron": "Patron",
+    "serveur": "Serveur",
+    "actions": "Vos actions",
+    "semaine3": "Le scan et les points arrivent à la prochaine étape.",
+    "deconnexion": "Fin de service (se déconnecter)",
+    "a": {
+      "donnerPoints": "Scanner et donner des points",
+      "validerEchange": "Servir une récompense",
+      "annulerTransaction": "Annuler une transaction du jour",
+      "gererRecompenses": "Gérer les récompenses",
+      "reglerPoints": "Régler les points",
+      "voirStatistiques": "Statistiques et clients",
+      "gererEmployes": "Employés et PIN",
+      "envoyerMessages": "Messages aux clients",
+      "gererAbonnement": "Abonnement"
+    }
+  },
+  "erreurs": {
+    "telephone_invalide": "Numéro marocain invalide.",
+    "trop_tot": "Attendez une minute avant de redemander un code.",
+    "trop_de_codes": "Trop de codes demandés. Réessayez dans une heure.",
+    "bloque": "Trop d'essais. Réessayez dans 15 minutes.",
+    "compte_bloque": "Ce compte est bloqué. Contactez le commerce.",
+    "code_expire": "Code expiré. Demandez-en un nouveau.",
+    "code_incorrect": "Code incorrect. Essais restants : {essaisRestants}.",
+    "commerce_introuvable": "Commerce introuvable.",
+    "pin_incorrect": "PIN incorrect.",
+    "pin_invalide": "Le PIN doit faire 4 à 6 chiffres.",
+    "requete_invalide": "Champs invalides.",
+    "erreur_serveur": "Erreur, réessayez.",
+    "reseau": "Pas de connexion. Réessayez."
+  }
 }

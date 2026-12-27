@@ -29,6 +29,11 @@ services:
     environment:
       DATABASE_URL: postgres://fidelite:${POSTGRES_PASSWORD}@db:5432/fidelite
       QR_SECRET: ${QR_SECRET:?définir QR_SECRET dans .env}
+      AUTH_SECRET: ${AUTH_SECRET:?définir AUTH_SECRET dans .env}
+      # Serveur de test : codes affichés dans les logs (`docker compose logs app`) tant
+      # qu'aucun fournisseur SMS/WhatsApp n'est branché. À retirer en production.
+      CODE_FOURNISSEUR: console
+      AUTORISER_CODES_CONSOLE: "1"
     ports:
       - "3000:3000"
     depends_on:

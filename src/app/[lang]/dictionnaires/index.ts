@@ -24,7 +24,4 @@ export async function dictionnaire(): Promise<Dictionnaire> {
   return dictionnaires[await langueCourante()]();
 }
 
-/** Remplace {cle} dans un texte traduit. */
-export function t(texte: string, valeurs: Record<string, string | number>): string {
-  return texte.replace(/\{(\w+)\}/g, (_, k) => String(valeurs[k] ?? `{${k}}`));
-}
+export { t } from "@/lib/texte";

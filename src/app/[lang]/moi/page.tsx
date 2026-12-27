@@ -1,0 +1,53 @@
+/** Espace client : mes cartes, soldes et prochaine récompense. Le QR personnel arrive en semaine 3. */
+import { Suspense } from "react";
+import { db } from "@/db";
+import { sessionClient } from "@/lib/http";
+import { cartesDuClient } from "@/services/cartes";
+import { BoutonDeconnexion } from "../../deconnexion";
+import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../dictionnaires";
+
+async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
+  const session = await sessionClient();
+  if (!session) return <p className="rounded-2xl bg-white p-5 ring-1 ring-stone-200">{d.moi.nonConnecte}</p>;
+  const cartes = await cartesDuClient(db(), session.client.id);
+  const nom = (r: { nom: string; nomAr: string | null }) => (lang === "ar" && r.nomAr ? r.nomAr : r.nom);
+  return (
+    <>
+      {session.client.prenom && <p className="mb-3 text-stone-600">{t(d.moi.bonjour, { prenom: session.client.prenom })}</p>}
+      {cartes.length === 0 && <p>{d.moi.aucune}</p>}
+      <ul className="space-y-3">
+        {cartes.map((c) => (
+          <li key={c.carteId} className="rounded-2xl bg-teal-700 p-5 text-white shadow">
+            <p className="text-sm opacity-80">{c.commerce.ville}</p>
+            <p className="text-lg font-semibold">{c.commerce.nom}</p>
+            <p className="my-2 text-3xl font-bold">{t(d.moi.solde, { n: c.solde })}</p>
+            {c.disponibles.length > 0 && (
+              <p className="text-sm">{t(d.moi.disponible, { nom: c.disponibles.map(nom).join(", ") })}</p>
+            )}
+            {c.prochaine && (
+              <>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/30">
+                  <div className="h-full bg-white" style={{ width: `${Math.min(100, (c.solde / c.prochaine.prixPoints) * 100)}%` }} />
+                </div>
+                <p className="mt-1 text-sm">{t(d.moi.manque, { n: c.prochaine.manque, nom: nom(c.prochaine) })}</p>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6"><BoutonDeconnexion type="client" texte={d.moi.deconnexion} /></div>
+    </>
+  );
+}
+
+export default async function Page() {
+  const [d, lang] = await Promise.all([dictionnaire(), langueCourante()]);
+  return (
+    <main className="mx-auto w-full max-w-md flex-1 p-5">
+      <h1 className="mb-4 text-xl font-semibold">{d.moi.titre}</h1>
+      <Suspense fallback={<p className="text-stone-500">{d.commerce.chargement}</p>}>
+        <Cartes d={d} lang={lang} />
+      </Suspense>
+    </main>
+  );
+}

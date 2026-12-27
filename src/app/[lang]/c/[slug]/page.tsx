@@ -1,13 +1,14 @@
 /**
  * Page publique d'un commerce : c'est elle qu'ouvre le QR affiché au comptoir.
  * Semaine 1 : affiche le commerce, sa règle et son catalogue depuis la base.
- * Semaine 2 : le formulaire d'inscription (téléphone + code) s'ajoutera ici.
+ * Semaine 2 : formulaire d'inscription (téléphone + code SMS/WhatsApp + accord 09-08).
  */
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../../dictionnaires";
+import { Inscription } from "./inscription";
 
 async function Commerce({ params, d, lang }: { params: Promise<{ slug: string }>; d: Dictionnaire; lang: Langue }) {
   const { slug } = await params;
@@ -42,6 +43,9 @@ async function Commerce({ params, d, lang }: { params: Promise<{ slug: string }>
           </li>
         ))}
       </ul>
+      <div className="mt-6">
+        <Inscription slug={commerce.slug} lang={lang} d={{ inscription: d.inscription, erreurs: d.erreurs }} />
+      </div>
     </>
   );
 }

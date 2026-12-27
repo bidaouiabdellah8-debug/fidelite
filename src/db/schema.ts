@@ -328,3 +328,74 @@ export const journal = pgTable(
   },
   (t) => [index().on(t.creeLe), index().on(t.acteur)],
 );
+
+// ---------- Semaine 2 : comptes ----------
+
+export const canalCodeEnum = pgEnum("canal_code", ["sms", "whatsapp"]);
+export const typeSessionEnum = pgEnum("type_session", ["client", "employe"]);
+
+/**
+ * Codes de vérification à 6 chiffres (inscription / connexion client).
+ * Le code n'est jamais stocké en clair (HMAC). 5 essais maximum, puis blocage
+ * 15 minutes (doc d'étude, « Vol de compte client »).
+ */
+export const codesVerification = pgTable(
+  "codes_verification",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    telephone: varchar({ length: 16 }).notNull(),
+    codeHash: varchar({ length: 64 }).notNull(),
+    canal: canalCodeEnum().notNull().default("sms"),
+    essais: integer().notNull().default(0),
+    expireLe: timestamp({ withTimezone: true }).notNull(),
+    utiliseLe: timestamp({ withTimezone: true }),
+    adresseIp: inet(),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.telephone, t.creeLe)],
+);
+
+/**
+ * Sessions côté serveur : le navigateur ne garde qu'un jeton aléatoire
+ * (cookie httpOnly) dont on stocke le hachage SHA-256. Une session employé est
+ * liée à un appareil et peut être révoquée à distance (téléphone du commerce volé).
+ */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    jetonHash: varchar({ length: 64 }).notNull().unique(),
+    type: typeSessionEnum().notNull(),
+    clientId: uuid().references(() => clients.id, { onDelete: "cascade" }),
+    employeId: uuid().references(() => employes.id, { onDelete: "cascade" }),
+    appareil: text(),
+    adresseIp: inet(),
+    expireLe: timestamp({ withTimezone: true }).notNull(),
+    revoqueLe: timestamp({ withTimezone: true }),
+    derniereActiviteLe: horodatage(),
+    creeLe: horodatage(),
+  },
+  (t) => [
+    index().on(t.clientId),
+    index().on(t.employeId),
+    check(
+      "session_un_titulaire",
+      sql`(${t.type} = 'client' AND ${t.clientId} IS NOT NULL AND ${t.employeId} IS NULL)
+       OR (${t.type} = 'employe' AND ${t.employeId} IS NOT NULL AND ${t.clientId} IS NULL)`,
+    ),
+  ],
+);
+
+/** Échecs de connexion par PIN, pour bloquer les essais en série sur un commerce. */
+export const echecsPin = pgTable(
+  "echecs_pin",
+  {
+    id: bigserial({ mode: "number" }).primaryKey(),
+    commercantId: uuid()
+      .notNull()
+      .references(() => commercants.id, { onDelete: "cascade" }),
+    adresseIp: inet(),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.commercantId, t.creeLe)],
+);
