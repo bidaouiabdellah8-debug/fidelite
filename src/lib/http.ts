@@ -7,9 +7,11 @@ import { ErreurCompte, lireSession } from "@/services/comptes";
 import { ErreurPoints } from "@/services/points";
 import { ErreurOffre } from "@/services/offres";
 import { ErreurRecompense } from "@/services/recompenses";
+import { ErreurAdmin } from "@/services/admin";
 
 export const COOKIE_CLIENT = "fid_client";
 export const COOKIE_EMPLOYE = "fid_employe";
+export const COOKIE_ADMIN = "fid_admin";
 
 const STATUTS: Record<ErreurCompte["code"], number> = {
   telephone_invalide: 400, pin_invalide: 400, code_incorrect: 400, code_expire: 400,
@@ -45,6 +47,10 @@ export function reponseErreur(e: unknown): Response {
     const statut = { interdit: 403, offre_invalide: 400, trop_d_offres: 409, offre_introuvable: 404, carte_introuvable: 404 }[e.code];
     return Response.json({ erreur: e.code, ...e.details }, { status: statut });
   }
+  if (e instanceof ErreurAdmin) {
+    const statut = { identifiants_incorrects: 401, bloque: 429, commerce_introuvable: 404, slug_pris: 409, commerce_invalide: 400 }[e.code];
+    return Response.json({ erreur: e.code, ...e.details }, { status: statut });
+  }
   if (e instanceof ErreurPoints) return Response.json({ erreur: e.code, ...e.details }, { status: STATUTS_POINTS[e.code] });
   console.error(e);
   return Response.json({ erreur: "erreur_serveur" }, { status: 500 });
@@ -78,6 +84,11 @@ export async function sessionClient() {
 export async function sessionEmploye() {
   const s = await lire(COOKIE_EMPLOYE);
   return s?.type === "employe" ? s : null;
+}
+
+export async function sessionAdmin() {
+  const s = await lire(COOKIE_ADMIN);
+  return s?.type === "admin" ? s : null;
 }
 
 export const nonConnecte = () => Response.json({ erreur: "non_connecte" }, { status: 401 });

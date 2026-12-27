@@ -347,7 +347,7 @@ export const journal = pgTable(
 // ---------- Semaine 2 : comptes ----------
 
 export const canalCodeEnum = pgEnum("canal_code", ["sms", "whatsapp"]);
-export const typeSessionEnum = pgEnum("type_session", ["client", "employe"]);
+export const typeSessionEnum = pgEnum("type_session", ["client", "employe", "admin"]);
 
 /**
  * Codes de vérification à 6 chiffres (inscription / connexion client).
@@ -383,6 +383,7 @@ export const sessions = pgTable(
     type: typeSessionEnum().notNull(),
     clientId: uuid().references(() => clients.id, { onDelete: "cascade" }),
     employeId: uuid().references(() => employes.id, { onDelete: "cascade" }),
+    administrateurId: uuid().references((): AnyPgColumn => administrateurs.id, { onDelete: "cascade" }),
     appareil: text(),
     adresseIp: inet(),
     expireLe: timestamp({ withTimezone: true }).notNull(),
@@ -393,10 +394,13 @@ export const sessions = pgTable(
   (t) => [
     index().on(t.clientId),
     index().on(t.employeId),
+    // « ::text » : la valeur 'admin' est ajoutée à l'énumération dans la même
+    // migration, et PostgreSQL refuse de l'utiliser avant la fin de la transaction.
     check(
       "session_un_titulaire",
-      sql`(${t.type} = 'client' AND ${t.clientId} IS NOT NULL AND ${t.employeId} IS NULL)
-       OR (${t.type} = 'employe' AND ${t.employeId} IS NOT NULL AND ${t.clientId} IS NULL)`,
+      sql`(${t.type} = 'client' AND ${t.clientId} IS NOT NULL AND ${t.employeId} IS NULL AND ${t.administrateurId} IS NULL)
+       OR (${t.type} = 'employe' AND ${t.employeId} IS NOT NULL AND ${t.clientId} IS NULL AND ${t.administrateurId} IS NULL)
+       OR (${t.type}::text = 'admin' AND ${t.administrateurId} IS NOT NULL AND ${t.clientId} IS NULL AND ${t.employeId} IS NULL)`,
     ),
   ],
 );
@@ -444,4 +448,54 @@ export const offres = pgTable(
     index().on(t.commercantId, t.finLe),
     check("offre_dates", sql`${t.finLe} > ${t.debutLe}`),
   ],
+);
+
+// ---------- Semaine 6 : console administrateur et alertes de fraude ----------
+
+/**
+ * Les personnes qui gèrent la plateforme (Abdo). Connexion par identifiant et
+ * mot de passe (scrypt), créées en ligne de commande : `npm run admin:creer`.
+ */
+export const administrateurs = pgTable("administrateurs", {
+  id: uuid().primaryKey().defaultRandom(),
+  identifiant: varchar({ length: 40 }).notNull().unique(),
+  nom: varchar({ length: 80 }).notNull(),
+  motDePasseHash: text().notNull(),
+  actif: boolean().notNull().default(true),
+  creeLe: horodatage(),
+});
+
+export const typeAlerteEnum = pgEnum("type_alerte", [
+  /** Plus de 3 gains le même jour pour une carte (doc d'étude, « Fraude »). */
+  "gains_repetes",
+  /** Un employé qui donne beaucoup plus de points que ses collègues. */
+  "employe_genereux",
+  /** Gains en pleine nuit (0 h à 5 h, heure du Maroc). */
+  "gain_nuit",
+  /** Un client qui échange des récompenses dans plusieurs commerces en peu de temps. */
+  "echanges_multi_commerces",
+]);
+
+/** Alertes de fraude, calculées chaque nuit, à vérifier dans la console. */
+export const alertes = pgTable(
+  "alertes",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    type: typeAlerteEnum().notNull(),
+    commercantId: uuid().references(() => commercants.id, { onDelete: "cascade" }),
+    carteId: uuid().references(() => cartes.id, { onDelete: "cascade" }),
+    clientId: uuid().references(() => clients.id, { onDelete: "cascade" }),
+    employeId: uuid().references(() => employes.id, { onDelete: "cascade" }),
+    /** Jour concerné (heure du Maroc). */
+    jour: date().notNull(),
+    details: jsonb().notNull(),
+    /** Une seule alerte par règle, cible et jour, même si la détection tourne deux fois. */
+    cle: varchar({ length: 160 }).notNull().unique(),
+    traiteeLe: timestamp({ withTimezone: true }),
+    traiteeParId: uuid().references(() => administrateurs.id, { onDelete: "set null" }),
+    /** « fraude » ou « normal » : ce que l'administrateur a conclu. */
+    conclusion: varchar({ length: 20 }),
+    creeLe: horodatage(),
+  },
+  (t) => [index().on(t.traiteeLe, t.creeLe), index().on(t.commercantId)],
 );

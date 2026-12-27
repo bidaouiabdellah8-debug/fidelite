@@ -6,7 +6,7 @@ export default async function Accueil() {
   const espaces = [
     { href: `/${lang}/moi`, titre: d.accueil.client, desc: d.accueil.clientDesc, pret: true },
     { href: `/${lang}/commercant`, titre: d.accueil.commercant, desc: d.accueil.commercantDesc, pret: true },
-    { href: `/${lang}/admin`, titre: d.accueil.admin, desc: d.accueil.adminDesc, pret: false },
+    { href: `/${lang}/admin`, titre: d.accueil.admin, desc: d.accueil.adminDesc, pret: true },
   ];
   return (
     <main className="mx-auto w-full max-w-md flex-1 p-5">

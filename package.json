@@ -12,7 +12,8 @@
     "db:demo": "tsx scripts/demo.mts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "taches:nuit": "tsx scripts/taches-nuit.mts"
+    "taches:nuit": "tsx scripts/taches-nuit.mts",
+    "admin:creer": "tsx scripts/admin.mts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
