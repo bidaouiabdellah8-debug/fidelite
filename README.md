@@ -3,7 +3,15 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 7 (carte Google Wallet, Android)
+## État : semaine 8 (caisse hors connexion, conditions d'utilisation)
+
+- Caisse hors connexion : si le réseau tombe au moment de « Donner les points », l'opération est gardée sur le téléphone (écran « Gardé hors connexion ») et envoyée dès le retour du réseau, toutes les 30 secondes ou avec « Envoyer maintenant ». Le QR est vérifié à l'heure du scan ; au-delà de 12 heures, l'opération est refusée
+- Les opérations refusées au retour du réseau (QR déjà servi, plafond…) s'affichent en rouge sur la caisse
+- Chaque QR signé ne rapporte qu'une seule fois, en ligne comme hors connexion, sauf si le gain est annulé (le serveur refait alors la saisie avec le même QR)
+- L'échange d'une récompense exige toujours le réseau (le serveur doit vérifier le solde)
+- Page `/fr/conditions` : brouillon des conditions d'utilisation et de la protection des données (loi 09-08), liée depuis le formulaire d'inscription. À faire relire ; les champs entre crochets sont à remplir (société, numéro CNDP, durée de conservation)
+
+## Semaine 7 (carte Google Wallet, Android)
 
 - Bouton « Ajouter à Google Wallet » sur chaque carte de « Mes cartes ». Il n'apparaît que si Google Wallet est configuré sur le serveur
 - La carte Wallet affiche le nom du commerce, le solde, le code fixe (gain de points seulement, jamais d'échange) et les offres si le client les a acceptées
@@ -134,5 +142,4 @@ tests/                   tests du registre et de la logique
 
 ## Prochaines étapes (plan du document d'étude)
 
-- Semaine 4 : reste du bloc « points » (mode hors connexion de la caisse, à finir avec les tests en 3G)
-- Semaines 7-8 : tests sur Android bon marché en 3G, textes en darija, essai dans un vrai café
+- Essai : tests sur Android bon marché en 3G, relecture des textes arabes en darija par un Marocain, essai dans un vrai café

@@ -43,7 +43,8 @@
     "bonus": "+{n} points de bienvenue",
     "voirCarte": "Voir ma carte",
     "dejaInscrit": "Content de vous revoir !",
-    "mentions": "Votre numéro sert uniquement à votre carte de fidélité (loi 09-08). Vous pouvez demander la suppression de votre compte à tout moment."
+    "mentions": "Votre numéro sert uniquement à votre carte de fidélité (loi 09-08). Vous pouvez demander la suppression de votre compte à tout moment.",
+    "conditions": "Conditions et données personnelles"
   },
   "moi": {
     "titre": "Mes cartes",
@@ -110,7 +111,9 @@
     "deja_servi": "Déjà servi : ce code a déjà été utilisé.",
     "echange_annule": "Demande annulée ou remplacée par une plus récente.",
     "autre_commerce": "Cette récompense est d'un autre commerce.",
-    "recompense_invalide": "Vérifiez le nom et le prix (nombre entier de points)."
+    "recompense_invalide": "Vérifiez le nom et le prix (nombre entier de points).",
+    "qr_deja_utilise": "Ce QR a déjà servi. Le client doit rouvrir son QR.",
+    "hors_connexion_trop_ancien": "Opération faite hors connexion il y a plus de 12 heures : refusée."
   },
   "qr": {
     "titre": "Mon QR",
@@ -146,7 +149,14 @@
     "servir": "Servir : {nom}",
     "pointsRetires": "−{n} points · solde {solde}",
     "consigneScan": "Scannez le QR du client : carte (points) ou récompense (échange).",
-    "recompense": "Récompense"
+    "recompense": "Récompense",
+    "horsConnexion": "Pas de réseau : opération gardée sur ce téléphone",
+    "enAttente": "{n} opération(s) en attente d'envoi",
+    "envoyer": "Envoyer maintenant",
+    "refusees": "Refusées au retour du réseau",
+    "garde": "Gardé hors connexion",
+    "gardeDetail": "Les points seront ajoutés dès le retour du réseau. Ne pas refaire l'opération.",
+    "compris": "Compris"
   },
   "offres": {
     "titre": "Offres",

@@ -94,7 +94,9 @@ export function Inscription({ slug, lang, d }: Props) {
             <span>{i.accord}</span>
           </label>
           <button className={bouton} disabled={attente}>{i.recevoirCode}</button>
-          <p className="text-xs text-stone-500">{i.mentions}</p>
+          <p className="text-xs text-stone-500">
+            {i.mentions} <a href={`/${lang}/conditions`} className="underline" target="_blank" rel="noreferrer">{i.conditions}</a>
+          </p>
         </>
       ) : (
         <>

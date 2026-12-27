@@ -267,12 +267,18 @@ export const mouvements = pgTable(
     echangeId: uuid().references(() => echanges.id),
     /** Clé unique envoyée par l'appareil : un achat n'est jamais compté deux fois. */
     cleUnique: varchar({ length: 64 }).notNull().unique(),
+    /**
+     * Semaine 8 : empreinte SHA-256 du QR signé du client. Un QR ne rapporte qu'une
+     * fois, sauf si ce gain est annulé (le serveur refait alors la saisie avec le même QR).
+     */
+    jetonQr: varchar({ length: 64 }),
     note: text(),
     creeLe: horodatage(),
   },
   (t) => [
     index().on(t.carteId, t.creeLe),
     index().on(t.employeId, t.creeLe),
+    index().on(t.jetonQr),
     uniqueIndex("mouvements_une_annulation_par_mouvement")
       .on(t.annuleMouvementId)
       .where(sql`${t.annuleMouvementId} IS NOT NULL`),

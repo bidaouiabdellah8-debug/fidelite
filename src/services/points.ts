@@ -12,7 +12,15 @@ import { peut } from "@/lib/droits";
 import { calculerPoints } from "@/lib/points";
 import { estQrFixe, lireQrClient, nouveauQrFixe } from "@/lib/qr";
 import { normaliserTelephoneMaroc } from "@/lib/telephone";
+import { sha256 } from "@/lib/secret";
 import { rejoindreCommerceParId } from "./comptes";
+
+/**
+ * Semaine 8 : caisse hors connexion. Un gain scanné sans réseau est gardé sur le
+ * téléphone et envoyé au retour du réseau avec l'heure du scan (`scanneLe`). Le QR
+ * est vérifié à cette heure-là ; chaque QR signé ne rapporte qu'une seule fois.
+ */
+export const HORS_CONNEXION_MAX_H = 12;
 
 export const FUSEAU = "Africa/Casablanca";
 
@@ -22,7 +30,7 @@ export class ErreurPoints extends Error {
       | "interdit" | "qr_invalide" | "qr_expire" | "telephone_invalide" | "client_inconnu" | "compte_bloque"
       | "montant_invalide" | "sous_minimum" | "au_dessus_plafond" | "trop_rapproche" | "plafond_jour"
       | "commerce_inactif" | "mouvement_introuvable" | "annulation_impossible" | "deja_annule"
-      | "hors_journee" | "solde_insuffisant",
+      | "hors_journee" | "solde_insuffisant" | "qr_deja_utilise" | "hors_connexion_trop_ancien",
     public details: Record<string, unknown> = {},
   ) {
     super(code);
@@ -60,12 +68,20 @@ const debutJournee = (maintenant: Date) =>
 
 export async function crediterPoints(
   db: Db,
-  p: { employe: Employe; identification: Identification; montantDh: number; cleUnique: string },
+  p: { employe: Employe; identification: Identification; montantDh: number; cleUnique: string; scanneLe?: Date },
   ctx: { maintenant: Date; secretQr: string },
 ) {
   const { employe, maintenant } = { ...p, ...ctx };
   if (!peut(employe.role, "donnerPoints")) throw new ErreurPoints("interdit");
   if (!/^[\w-]{8,64}$/.test(p.cleUnique)) throw new ErreurPoints("montant_invalide");
+  // Heure à laquelle le QR a été lu : maintenant, ou plus tôt pour un gain fait hors connexion.
+  const lecture = p.scanneLe ?? maintenant;
+  if (p.scanneLe) {
+    const ecart = maintenant.getTime() - p.scanneLe.getTime();
+    if (ecart > HORS_CONNEXION_MAX_H * 3_600_000 || ecart < -60_000) {
+      throw new ErreurPoints("hors_connexion_trop_ancien", { heures: HORS_CONNEXION_MAX_H });
+    }
+  }
 
   // Rejeu (connexion coupée, double clic) : on renvoie le résultat déjà enregistré.
   const deja = await db.query.mouvements.findFirst({ where: eq(s.mouvements.cleUnique, p.cleUnique) });
@@ -84,7 +100,9 @@ export async function crediterPoints(
     throw new ErreurPoints(calcul.raison, { minimum: Number(regles.minimumAchatDh), plafond: Number(regles.plafondTicketDh) });
   }
 
-  const client = await identifierClient(db, p.identification, ctx.secretQr, maintenant, commerce.id);
+  const client = await identifierClient(db, p.identification, ctx.secretQr, lecture, commerce.id);
+  // Empreinte du QR signé (valable 2 min) : il ne rapporte qu'une fois, en ligne comme hors connexion.
+  const jetonQr = "qr" in p.identification && !estQrFixe(p.identification.qr) ? sha256(p.identification.qr.trim()) : null;
 
   const mouvement = await db.transaction(async (tx) => {
     const t = tx as unknown as Db;
@@ -95,6 +113,15 @@ export async function crediterPoints(
     // Même clé arrivée pendant qu'on attendait le verrou : c'est un rejeu, pas un nouvel achat.
     const rejeu = await tx.query.mouvements.findFirst({ where: eq(s.mouvements.cleUnique, p.cleUnique) });
     if (rejeu) return { ...rejeu, rejeu: true as const };
+
+    // QR déjà utilisé pour un gain non annulé (la carte est verrouillée : pas de course possible).
+    if (jetonQr) {
+      const [dejaServi] = await tx.select({ id: s.mouvements.id }).from(s.mouvements).where(and(
+        eq(s.mouvements.carteId, carte.id), eq(s.mouvements.jetonQr, jetonQr),
+        sql`NOT EXISTS (SELECT 1 FROM mouvements a WHERE a.annule_mouvement_id = ${s.mouvements.id})`,
+      )).limit(1);
+      if (dejaServi) throw new ErreurPoints("qr_deja_utilise");
+    }
 
     const [dernier] = await tx.select({ creeLe: s.mouvements.creeLe }).from(s.mouvements)
       .where(and(
@@ -121,7 +148,8 @@ export async function crediterPoints(
 
     const [m] = await tx.insert(s.mouvements).values({
       carteId: carte.id, type: "gain", points: calcul.points, montantDh: p.montantDh.toFixed(2),
-      employeId: employe.id, boutiqueId: employe.boutiqueId, cleUnique: p.cleUnique, creeLe: maintenant,
+      employeId: employe.id, boutiqueId: employe.boutiqueId, cleUnique: p.cleUnique, creeLe: maintenant, jetonQr,
+      note: p.scanneLe ? `Hors connexion, scanné le ${p.scanneLe.toISOString()}` : null,
     }).returning();
     return { ...m, rejeu: false as const };
   }).catch(async (e) => {

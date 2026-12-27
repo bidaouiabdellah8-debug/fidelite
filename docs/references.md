@@ -49,6 +49,12 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **[Google Wallet, notifications](https://developers.google.com/wallet/retail/loyalty-cards/use-cases/trigger-push-notifications)** : `merchantLocations` (10 par classe), distance et texte choisis par Google, position « toujours » à autoriser par le client ; messages `TEXT_AND_NOTIFY` limités à 3 par carte et par 24 h → une seule notification par offre et par carte (`wallet_notifications`), les mises à jour de solde se font sans notification.
 - **[TROHET](https://trohet.app/)** et **Stamp Me** : carte Wallet avec le code de la carte et le solde, mis à jour à chaque passage → synchronisation toutes les 5 minutes, seulement si le contenu a changé (`wallet_synchro`).
 
+## Semaine 8 (caisse hors connexion)
+- **[Loyverse POS, mode hors ligne](https://help.loyverse.com/help/offline-work-of-pos)** : les tickets faits sans internet restent sur l'appareil (« non synchronisés ») et partent seuls au retour de la connexion ; remboursements et création de clients bloqués hors ligne → file d'attente de la caisse dans le stockage du téléphone, envoi automatique ; l'échange de récompense reste impossible sans réseau.
+- **[Square, paiements hors ligne](https://squareup.com/help/us/en/article/7777-process-offline-payments)** : les paiements non envoyés expirent au bout de 72 h, envoi conseillé sous 24 h → ici 12 h au plus entre le scan et l'envoi, plus court car le QR du client sert de preuve de passage.
+- **Stamp Me** (bons à usage unique) → chaque QR signé ne rapporte qu'une fois, même envoyé plus tard avec une autre clé.
+- **[CNDP, loi 09-08](https://www.cndp.ma/)** : informer la personne (responsable, finalité, durée, droits d'accès, de rectification et d'opposition, numéro de déclaration) → page `/fr/conditions`, liée depuis l'inscription.
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

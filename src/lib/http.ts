@@ -30,7 +30,7 @@ const STATUTS_POINTS: Record<ErreurPoints["code"], number> = {
   interdit: 403, qr_invalide: 400, qr_expire: 400, telephone_invalide: 400, client_inconnu: 404, compte_bloque: 403,
   montant_invalide: 400, sous_minimum: 400, au_dessus_plafond: 400, trop_rapproche: 429, plafond_jour: 429,
   commerce_inactif: 403, mouvement_introuvable: 404, annulation_impossible: 400, deja_annule: 409,
-  hors_journee: 400, solde_insuffisant: 409,
+  hors_journee: 400, solde_insuffisant: 409, qr_deja_utilise: 409, hors_connexion_trop_ancien: 400,
 };
 
 export function reponseErreur(e: unknown): Response {
