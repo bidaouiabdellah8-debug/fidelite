@@ -27,6 +27,10 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **[Fiche CNDP sur la prospection](https://www.cndp.ma/wp-content/uploads/2025/07/fiche_CNDP_Prospection_RT_fr.pdf)** : consentement préalable, refus possible à tout moment et sans frais → accord enregistré carte par carte (`cartes.accord_offres`), bouton de retrait sur chaque carte, chaque changement tracé dans `journal`.
 - **[TROHET](https://trohet.app/)** (concurrent marocain) : offres et carte Wallet « À proximité » sans recevoir la position des clients. Même principe ici : la plateforme ne reçoit ni ne stocke aucune position.
 
+## Semaine 4 (préparer la carte Wallet)
+- **Étude « Offres et notifications à 100 m »** : une carte Wallet affiche un code fixe, alors que le QR de l'appli change toutes les 2 minutes. Le code fixe (`cartes.qr_fixe`) sert uniquement à gagner des points, seulement chez ce commerce, avec les mêmes plafonds ; l'échange d'une récompense gardera son QR à usage unique. Il est renouvelable s'il fuit.
+- **Google Wallet et Apple Wallet** : 10 adresses au plus par carte, et c'est le téléphone qui compare sa position à celle de la boutique ([Google](https://developers.google.com/wallet/retail/loyalty-cards/use-cases/trigger-push-notifications), [Apple](https://developer.apple.com/documentation/walletpasses/showing-a-pass-on-the-lock-screen)) → le patron enregistre la position de sa boutique, arrondie à environ 1 m.
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

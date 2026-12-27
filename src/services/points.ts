@@ -10,7 +10,7 @@ import type { Db } from "@/db";
 import * as s from "@/db/schema";
 import { peut } from "@/lib/droits";
 import { calculerPoints } from "@/lib/points";
-import { lireQrClient } from "@/lib/qr";
+import { estQrFixe, lireQrClient, nouveauQrFixe } from "@/lib/qr";
 import { normaliserTelephoneMaroc } from "@/lib/telephone";
 import { rejoindreCommerceParId } from "./comptes";
 
@@ -33,9 +33,14 @@ export type Employe = { id: string; role: "patron" | "serveur"; boutiqueId: stri
 
 type Identification = { qr: string } | { telephone: string };
 
-async function identifierClient(db: Db, id: Identification, secretQr: string, maintenant: Date) {
+async function identifierClient(db: Db, id: Identification, secretQr: string, maintenant: Date, commercantId: string) {
   let client;
-  if ("qr" in id) {
+  if ("qr" in id && estQrFixe(id.qr)) {
+    // Code fixe de carte Wallet : valable uniquement chez le commerce de cette carte.
+    const carte = await db.query.cartes.findFirst({ where: eq(s.cartes.qrFixe, id.qr.trim()) });
+    if (!carte || carte.commercantId !== commercantId) throw new ErreurPoints("qr_invalide");
+    client = await db.query.clients.findFirst({ where: eq(s.clients.id, carte.clientId) });
+  } else if ("qr" in id) {
     const lu = lireQrClient(secretQr, id.qr, maintenant);
     if (!lu.ok) throw new ErreurPoints(lu.raison);
     client = await db.query.clients.findFirst({ where: eq(s.clients.id, lu.clientId) });
@@ -79,7 +84,7 @@ export async function crediterPoints(
     throw new ErreurPoints(calcul.raison, { minimum: Number(regles.minimumAchatDh), plafond: Number(regles.plafondTicketDh) });
   }
 
-  const client = await identifierClient(db, p.identification, ctx.secretQr, maintenant);
+  const client = await identifierClient(db, p.identification, ctx.secretQr, maintenant, commerce.id);
 
   const mouvement = await db.transaction(async (tx) => {
     const t = tx as unknown as Db;
@@ -205,4 +210,15 @@ export async function mouvementsDuJour(db: Db, employe: Employe, maintenant: Dat
   return lignes.map(({ telephone, annuleMouvementId, ...l }) => ({
     ...l, telephoneFin: telephone.slice(-4), annule: annules.has(l.id), annuleMouvementId,
   }));
+}
+
+/** Code fixe de la carte (créé à la première demande). `renouveler` invalide l'ancien s'il a fuité. */
+export async function qrFixeDeLaCarte(db: Db, p: { clientId: string; carteId: string; renouveler?: boolean }) {
+  const carte = await db.query.cartes.findFirst({ where: and(eq(s.cartes.id, p.carteId), eq(s.cartes.clientId, p.clientId)) });
+  if (!carte) throw new ErreurPoints("mouvement_introuvable");
+  if (carte.qrFixe && !p.renouveler) return carte.qrFixe;
+  const code = nouveauQrFixe();
+  await db.update(s.cartes).set({ qrFixe: code }).where(eq(s.cartes.id, carte.id));
+  await db.insert(s.journal).values({ acteur: `client:${p.clientId}`, action: p.renouveler ? "qr_fixe.renouvele" : "qr_fixe.cree", cible: `carte:${carte.id}` });
+  return code;
 }

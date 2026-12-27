@@ -201,3 +201,47 @@ describe("annuler une erreur du jour", () => {
     expect(await mouvementsDuJour(db, patron, horloge)).toHaveLength(2);
   });
 });
+
+describe("code fixe de la future carte Wallet", () => {
+  it("sert à gagner des points chez ce commerce, avec les mêmes contrôles", async () => {
+    const { qrFixeDeLaCarte } = await import("../src/services/points");
+    const { serveur } = await cafe({ delaiEntreGainsMinutes: 10 });
+    const cl = await client();
+    await crediterPoints(db, { employe: serveur, identification: qr(cl.id), montantDh: 10, cleUnique: cle() }, ctx());
+    const [carte] = await db.select().from(s.cartes).where(eq(s.cartes.clientId, cl.id));
+    const code = await qrFixeDeLaCarte(db, { clientId: cl.id, carteId: carte.id });
+    expect(code).toMatch(/^W1\./);
+    expect(await qrFixeDeLaCarte(db, { clientId: cl.id, carteId: carte.id })).toBe(code);
+    // Le délai entre deux gains s'applique aussi au code fixe.
+    expect((await erreur(crediterPoints(db, { employe: serveur, identification: { qr: code }, montantDh: 20, cleUnique: cle() }, ctx()))).code).toBe("trop_rapproche");
+    avancer(11);
+    const r = await crediterPoints(db, { employe: serveur, identification: { qr: code }, montantDh: 20, cleUnique: cle() }, ctx());
+    expect(r.solde).toBe(30);
+  });
+
+  it("refusé dans un autre commerce, et invalide une fois renouvelé", async () => {
+    const { qrFixeDeLaCarte } = await import("../src/services/points");
+    const a = await cafe({ delaiEntreGainsMinutes: 0 });
+    const b = await cafe();
+    const cl = await client();
+    await crediterPoints(db, { employe: a.serveur, identification: qr(cl.id), montantDh: 10, cleUnique: cle() }, ctx());
+    const [carte] = await db.select().from(s.cartes).where(eq(s.cartes.clientId, cl.id));
+    const code = await qrFixeDeLaCarte(db, { clientId: cl.id, carteId: carte.id });
+    expect((await erreur(crediterPoints(db, { employe: b.serveur, identification: { qr: code }, montantDh: 20, cleUnique: cle() }, ctx()))).code).toBe("qr_invalide");
+    const nouveau = await qrFixeDeLaCarte(db, { clientId: cl.id, carteId: carte.id, renouveler: true });
+    expect(nouveau).not.toBe(code);
+    expect((await erreur(crediterPoints(db, { employe: a.serveur, identification: { qr: code }, montantDh: 20, cleUnique: cle() }, ctx()))).code).toBe("qr_invalide");
+    await crediterPoints(db, { employe: a.serveur, identification: { qr: nouveau }, montantDh: 20, cleUnique: cle() }, ctx());
+  });
+});
+
+describe("position de la boutique", () => {
+  it("le patron l'enregistre (arrondie à ~1 m), le serveur ne peut pas, hors du Maroc refusé", async () => {
+    const { modifierBoutique, ErreurBoutique } = await import("../src/services/boutiques");
+    const { patron, serveur } = await cafe();
+    const b = await modifierBoutique(db, { employe: patron, adresse: "Bd Al Massira", latitude: 33.5898761, longitude: -7.6328912 });
+    expect([b.latitude, b.longitude]).toEqual([33.58988, -7.63289]);
+    await expect(modifierBoutique(db, { employe: serveur, latitude: 33.5, longitude: -7.6 })).rejects.toBeInstanceOf(ErreurBoutique);
+    await expect(modifierBoutique(db, { employe: patron, latitude: 48.85, longitude: 2.35 })).rejects.toMatchObject({ code: "position_invalide" });
+  });
+});
