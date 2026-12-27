@@ -164,6 +164,11 @@ export async function verifierCode(
 export async function rejoindreCommerce(db: Db, clientId: string, slug: string, maintenant: Date) {
   const commerce = await db.query.commercants.findFirst({ where: eq(s.commercants.slug, slug) });
   if (!commerce || commerce.statut === "suspendu") throw new ErreurCompte("commerce_introuvable");
+  return rejoindreCommerceParId(db, clientId, commerce.id, maintenant);
+}
+
+export async function rejoindreCommerceParId(db: Db, clientId: string, commercantId: string, maintenant: Date) {
+  const commerce = { id: commercantId };
   const [creee] = await db.insert(s.cartes).values({ clientId, commercantId: commerce.id, creeLe: maintenant })
     .onConflictDoNothing().returning();
   const carte = creee ?? (await db.query.cartes.findFirst({

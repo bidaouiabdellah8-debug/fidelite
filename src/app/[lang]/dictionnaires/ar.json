@@ -63,20 +63,7 @@
     "connecte": "{nom} · {role}",
     "patron": "مول المحل",
     "serveur": "سرباي",
-    "actions": "الخدمات ديالك",
-    "semaine3": "السكان والنقاط جايين فالمرحلة الجاية.",
-    "deconnexion": "سالات الخدمة (خروج)",
-    "a": {
-      "donnerPoints": "سكاني وعطي النقاط",
-      "validerEchange": "قدّم هدية",
-      "annulerTransaction": "لغي عملية ديال اليوم",
-      "gererRecompenses": "تسيير الهدايا",
-      "reglerPoints": "إعدادات النقاط",
-      "voirStatistiques": "الإحصائيات والزبناء",
-      "gererEmployes": "الخدّام والرموز",
-      "envoyerMessages": "رسائل للزبناء",
-      "gererAbonnement": "الاشتراك"
-    }
+    "deconnexion": "سالات الخدمة (خروج)"
   },
   "erreurs": {
     "telephone_invalide": "رقم مغربي غير صحيح.",
@@ -91,6 +78,54 @@
     "pin_invalide": "PIN خاصو يكون من 4 حتى 6 أرقام.",
     "requete_invalide": "المعلومات غير صحيحة.",
     "erreur_serveur": "وقع مشكل، عاود.",
-    "reseau": "ما كاينش الاتصال. عاود."
+    "reseau": "ما كاينش الاتصال. عاود.",
+    "interdit": "هاد العملية غير لمول المحل.",
+    "qr_invalide": "الرمز ما تعرفش. قول للزبون يحل الرمز ديالو من جديد.",
+    "qr_expire": "الرمز سالا. خاص الزبون يحلّو من جديد.",
+    "client_inconnu": "الزبون باقي ما مسجلش: خليه يسكاني الرمز اللي فالكونطوار.",
+    "montant_invalide": "المبلغ غالط.",
+    "sous_minimum": "ما كاينش النقاط تحت {minimum} درهم.",
+    "au_dessus_plafond": "المبلغ فوق الحد ({plafond} درهم). راجع التيكي.",
+    "trop_rapproche": "هاد الزبون خدا النقاط دابا. عاود من بعد {attendreMin} دقيقة.",
+    "plafond_jour": "الزبون وصل للحد ديال اليوم (باقي {restant} نقطة).",
+    "commerce_inactif": "المحل موقوف ولا ما مريڭلش.",
+    "mouvement_introuvable": "العملية ما كايناش.",
+    "annulation_impossible": "غير ربح النقاط اللي يتلغى.",
+    "deja_annule": "تلغات من قبل.",
+    "hors_journee": "تقدر تلغي غير عمليات اليوم.",
+    "solde_insuffisant": "الزبون ستعمل هاد النقاط: ما يمكنش تلغي.",
+    "non_connecte": "سالات الجلسة، دخل من جديد."
+  },
+  "qr": {
+    "titre": "رمز QR ديالي",
+    "consigne": "وري هاد الرمز للسرباي ملي تخلّص.",
+    "renouvele": "كيتبدّل بوحدو كل 2 دقايق: لابريز ديال الشاشة ما كتخدمش.",
+    "expireDans": "صالح مازال {s} ثانية",
+    "voir": "وريني الرمز ديالي",
+    "sansSmartphone": "ما كاينش الريزو؟ عطي غير الرقم ديالك للسرباي."
+  },
+  "caisse": {
+    "titre": "الكاشة",
+    "scanner": "سكاني QR",
+    "numero": "كتب الرقم",
+    "camera": "عطي الإذن للكاميرا باش تسكاني",
+    "qrLu": "تقرا الرمز ✓",
+    "montant": "مبلغ التيكي (درهم)",
+    "valider": "عطي النقاط",
+    "plus": "+{n} نقطة",
+    "solde": "الرصيد: {n} نقطة",
+    "manque": "باقي {n} نقطة باش ياخد: {nom}",
+    "disponible": "يقدر ياخد: {nom}",
+    "suivant": "الزبون اللي من بعد",
+    "dejaEnregistre": "تسجلات من قبل (ما تحسبات جوج مرات)",
+    "jour": "عمليات اليوم",
+    "aucune": "حتى عملية اليوم.",
+    "annuler": "لغي",
+    "annule": "ملغية",
+    "confirmerAnnulation": "نلغيو هاد {n} نقطة؟",
+    "oui": "إيه، لغي",
+    "non": "لا",
+    "par": "من طرف {nom}",
+    "annulation": "إلغاء"
   }
 }

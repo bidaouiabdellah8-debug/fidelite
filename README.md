@@ -3,7 +3,18 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 2 (comptes) terminée
+## État : semaine 3 (gagner des points) terminée
+
+- **Mon QR** (`/fr/moi/qr`) : QR personnel signé, valable 2 minutes, renouvelé tout seul ; une capture d'écran ne sert à rien
+- **Caisse** (`/fr/commercant`) : scanner le QR avec la caméra ou taper le numéro, taper le montant, « +36 points » en grand avec le solde et la prochaine récompense
+- Contrôles côté serveur : QR valide et récent, minimum d'achat, plafond par ticket, délai entre deux gains (10 min par défaut), plafond de points par jour (journée à l'heure du Maroc)
+- Un même achat envoyé deux fois (réseau coupé, double clic) n'est compté qu'une fois ; deux scans simultanés de la même carte passent un par un
+- Client inscrit dans un autre commerce : sa carte est créée au premier achat, avec le bonus de bienvenue
+- Annulation d'une erreur du jour par le patron seulement ; le serveur peut refaire tout de suite la bonne saisie ; refusée si le client a déjà dépensé ces points
+- Opérations du jour : le patron voit tout, le serveur voit les siennes
+- API : `GET /api/moi/qr`, `POST /api/mouvements/gain`, `POST /api/mouvements/{id}/annuler`, `GET /api/mouvements/jour`
+
+## Semaine 2 (comptes)
 
 - Inscription du client en scannant le QR du comptoir : numéro marocain, prénom, choix SMS ou WhatsApp, case d'accord marketing non cochée par défaut (loi 09-08), code à 6 chiffres
 - Le compte, la carte chez ce commerce et le bonus de bienvenue sont créés en une fois ; le bonus n'est jamais donné deux fois
@@ -78,7 +89,7 @@ tests/                   tests du registre et de la logique
 
 ## Prochaines étapes (plan du document d'étude)
 
-- Semaines 3-4 : points (QR signé, scan + montant, plafonds, délai entre gains, annulation)
+- Semaine 4 : reste du bloc « points » (mode hors connexion de la caisse, à finir avec les tests en 3G)
 - Semaine 5 : récompenses (échange par QR à usage unique, expiration automatique)
 - Semaine 6 : tableaux de bord et alertes de fraude
 - Semaines 7-8 : tests sur Android bon marché en 3G, textes en darija, essai dans un vrai café
