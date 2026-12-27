@@ -201,7 +201,7 @@ export async function mouvementsDuJour(db: Db, employe: Employe, maintenant: Dat
     .leftJoin(s.employes, eq(s.mouvements.employeId, s.employes.id))
     .where(and(
       eq(s.cartes.commercantId, employe.commercantId),
-      sql`${s.mouvements.type} IN ('gain', 'annulation')`,
+      sql`${s.mouvements.type} IN ('gain', 'annulation', 'echange')`,
       gte(s.mouvements.creeLe, debutJournee(maintenant)),
       ...(employe.role === "serveur" ? [eq(s.mouvements.employeId, employe.id)] : []),
     ))

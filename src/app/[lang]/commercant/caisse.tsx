@@ -13,8 +13,9 @@ type Resultat = {
   client: { prenom: string | null; telephoneFin: string };
   disponibles: string[]; prochaine: { nom: string; manque: number } | null;
 };
+type Service = { recompense: { nom: string; nomAr: string | null }; points: number; solde: number; client: { prenom: string | null; telephoneFin: string } };
 type Ligne = {
-  id: number; type: "gain" | "annulation"; points: number; montantDh: string | null; creeLe: string;
+  id: number; type: "gain" | "annulation" | "echange"; points: number; montantDh: string | null; creeLe: string;
   employe: string | null; prenom: string | null; telephoneFin: string; annule: boolean;
 };
 
@@ -59,6 +60,7 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
   const [erreur, setErreur] = useState<string | null>(null);
   const [attente, setAttente] = useState(false);
   const [resultat, setResultat] = useState<Resultat | null>(null);
+  const [service, setService] = useState<Service | null>(null);
   const [journee, setJournee] = useState<Ligne[]>([]);
   const [aConfirmer, setAConfirmer] = useState<Ligne | null>(null);
   // Même clé tant que la même opération est retentée : jamais comptée deux fois.
@@ -75,14 +77,24 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
     void chargerJournee();
   }, [chargerJournee]);
 
-  const qrLu = useCallback((contenu: string) => {
-    setQr(contenu);
+  const qrLu = useCallback(async (contenu: string) => {
     setErreur(null);
+    if (contenu.startsWith("E1.")) {
+      // QR de récompense : on valide tout de suite, pas de montant à taper.
+      setQr("…");
+      const r = await poster("/api/echanges/valider", { qr: contenu }).catch(() => null);
+      setQr(null);
+      if (!r) return setErreur(d.erreurs.reseau);
+      if (r.ok) { setService(r.json as Service); void chargerJournee(); }
+      else setErreur(messageErreur(d.erreurs, r.json));
+      return;
+    }
+    setQr(contenu);
     setTimeout(() => refMontant.current?.focus(), 50);
-  }, []);
+  }, [d.erreurs, chargerJournee]);
 
   function recommencer() {
-    setQr(null); setTelephone(""); setMontant(""); setResultat(null); setErreur(null);
+    setQr(null); setTelephone(""); setMontant(""); setResultat(null); setService(null); setErreur(null);
     cle.current = nouvelleCle();
   }
 
@@ -114,6 +126,21 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
     if (!r) setErreur(d.erreurs.reseau);
     else if (!r.ok) setErreur(messageErreur(d.erreurs, r.json));
     void chargerJournee();
+  }
+
+  if (service) {
+    return (
+      <div className="space-y-3 text-center">
+        <div className="rounded-2xl bg-amber-400 p-6 text-stone-900">
+          <p className="text-4xl font-bold">{t(c.servir, { nom: lang === "ar" && service.recompense.nomAr ? service.recompense.nomAr : service.recompense.nom })}</p>
+          <p className="mt-2 text-lg">{service.client.prenom ?? `••${service.client.telephoneFin}`}</p>
+          <p>{t(c.pointsRetires, { n: service.points, solde: service.solde })}</p>
+        </div>
+        <button className="w-full rounded-xl bg-stone-900 px-4 py-4 text-lg font-semibold text-white" onClick={recommencer} autoFocus>
+          {c.suivant}
+        </button>
+      </div>
+    );
   }
 
   if (resultat) {
@@ -148,7 +175,7 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
         </div>
         {mode === "scanner" ? (
           qr ? <p className="rounded-xl bg-teal-50 p-3 text-center font-semibold text-teal-800">{c.qrLu}</p>
-            : <Scanner onLu={qrLu} texte={c.camera} />
+            : <><Scanner onLu={qrLu} texte={c.camera} /><p className="text-center text-xs text-stone-500">{c.consigneScan}</p></>
         ) : (
           <input className={champ} dir="ltr" type="tel" inputMode="tel" placeholder="06…" value={telephone}
             onChange={(e) => setTelephone(e.target.value)} />
@@ -177,7 +204,7 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
                 </p>
                 <p className="text-xs text-stone-500" dir="ltr">
                   {new Date(l.creeLe).toLocaleTimeString(lang === "ar" ? "ar-MA" : "fr-MA", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" })}
-                  {l.type === "annulation" ? ` · ${c.annulation}` : ""}{l.employe ? ` · ${t(c.par, { nom: l.employe })}` : ""}
+                  {l.type === "annulation" ? ` · ${c.annulation}` : l.type === "echange" ? ` · ${c.recompense}` : ""}{l.employe ? ` · ${t(c.par, { nom: l.employe })}` : ""}
                 </p>
               </div>
               {l.annule ? <span className="text-xs text-stone-400">{c.annule}</span>

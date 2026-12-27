@@ -93,13 +93,22 @@
     "annulation_impossible": "Seul un gain de points peut être annulé.",
     "deja_annule": "Déjà annulé.",
     "hors_journee": "On ne peut annuler que les opérations du jour.",
-    "solde_insuffisant": "Le client a déjà utilisé ces points : annulation impossible.",
+    "solde_insuffisant": "Pas assez de points.",
     "non_connecte": "Session terminée, reconnectez-vous.",
     "offre_invalide": "Offre invalide : vérifiez le titre (3 caractères minimum) et la date de fin (60 jours maximum).",
     "trop_d_offres": "Maximum {max} offres en cours.",
     "offre_introuvable": "Offre introuvable.",
     "carte_introuvable": "Carte introuvable.",
-    "position_invalide": "Position hors du Maroc : vérifiez les coordonnées."
+    "position_invalide": "Position hors du Maroc : vérifiez les coordonnées.",
+    "recompense_introuvable": "Récompense introuvable ou désactivée.",
+    "rupture": "Récompense épuisée.",
+    "pas_un_qr_echange": "Ce n'est pas un QR de récompense : le client doit appuyer sur « Utiliser » dans son appli.",
+    "echange_introuvable": "Échange introuvable.",
+    "echange_expire": "Code de récompense expiré : le client doit recommencer.",
+    "deja_servi": "Déjà servi : ce code a déjà été utilisé.",
+    "echange_annule": "Demande annulée ou remplacée par une plus récente.",
+    "autre_commerce": "Cette récompense est d'un autre commerce.",
+    "recompense_invalide": "Vérifiez le nom et le prix (nombre entier de points)."
   },
   "qr": {
     "titre": "Mon QR",
@@ -131,7 +140,11 @@
     "oui": "Oui, annuler",
     "non": "Non",
     "par": "par {nom}",
-    "annulation": "Annulation"
+    "annulation": "Annulation",
+    "servir": "Servir : {nom}",
+    "pointsRetires": "−{n} points · solde {solde}",
+    "consigneScan": "Scannez le QR du client : carte (points) ou récompense (échange).",
+    "recompense": "Récompense"
   },
   "offres": {
     "titre": "Offres",
@@ -164,5 +177,31 @@
     "enregistre": "Position enregistrée ✓",
     "nonDefinie": "Position pas encore définie.",
     "gpsRefuse": "Position refusée ou indisponible : autorisez la localisation, ou saisissez les coordonnées."
+  },
+  "echange": {
+    "utiliser": "Utiliser",
+    "montrer": "Montrez ce code au serveur",
+    "valable": "Valable encore {s} s",
+    "annuler": "Annuler",
+    "servi": "Servi ✓ Bonne dégustation !",
+    "expire": "Code expiré. Recommencez si vous voulez toujours la récompense.",
+    "annule": "Demande annulée.",
+    "fermer": "Fermer",
+    "nouveauSolde": "Nouveau solde : {n} points",
+    "pointsRetires": "Les points ne sont retirés qu'au moment où le serveur scanne ce code."
+  },
+  "catalogue": {
+    "titre": "Récompenses",
+    "nom": "Nom (ex. Café offert)",
+    "nomAr": "Nom en arabe (facultatif)",
+    "prix": "Prix en points",
+    "stock": "Stock (vide = illimité)",
+    "ajouter": "Ajouter",
+    "active": "Active",
+    "inactive": "Désactivée",
+    "activer": "Activer",
+    "desactiver": "Désactiver",
+    "enregistrer": "Enregistrer",
+    "conseil": "Repère de l'étude : 120 points pour un café (environ 2,5 % des ventes)."
   }
 }

@@ -31,6 +31,12 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **Étude « Offres et notifications à 100 m »** : une carte Wallet affiche un code fixe, alors que le QR de l'appli change toutes les 2 minutes. Le code fixe (`cartes.qr_fixe`) sert uniquement à gagner des points, seulement chez ce commerce, avec les mêmes plafonds ; l'échange d'une récompense gardera son QR à usage unique. Il est renouvelable s'il fuit.
 - **Google Wallet et Apple Wallet** : 10 adresses au plus par carte, et c'est le téléphone qui compare sa position à celle de la boutique ([Google](https://developers.google.com/wallet/retail/loyalty-cards/use-cases/trigger-push-notifications), [Apple](https://developer.apple.com/documentation/walletpasses/showing-a-pass-on-the-lock-screen)) → le patron enregistre la position de sa boutique, arrondie à environ 1 m.
 
+## Semaine 5 (récompenses)
+- **Square Loyalty API** : une récompense passe par les états émise → utilisée ou supprimée, et son prix est figé → `echanges` (`en_attente` → `valide` / `annule` / `expire`), `echanges.prix_points` figé à la demande.
+- **Stamp Me** : bons à usage unique, horodatés → QR d'échange signé, valable 5 minutes, utilisable une seule fois (verrou en base : deux serveurs qui scannent le même code, un seul sert).
+- **Square Loyalty** : expiration après N mois, rappel 14 jours avant → `expirerPoints` et `cartesARappeler` (tâche de nuit `npm run taches:nuit`).
+- **Starbucks Rewards 2026** : étoiles valables 6 mois, prolongées par chaque activité → l'échéance part de la dernière visite (gain ou échange).
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

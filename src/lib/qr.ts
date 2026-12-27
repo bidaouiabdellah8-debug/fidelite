@@ -54,3 +54,23 @@ export function nouveauQrFixe(): string {
 }
 
 export const estQrFixe = (contenu: string) => /^W1\.[A-Za-z0-9_-]{22}$/.test(contenu.trim());
+
+// ---------- QR d'échange (usage unique, 5 minutes) ----------
+
+const PREFIXE_ECHANGE = "E1";
+
+/** Le QR d'échange porte l'identifiant de l'échange, signé. L'expiration et l'usage unique sont en base. */
+export function qrEchange(secret: string, echangeId: string): string {
+  const corps = `${PREFIXE_ECHANGE}.${echangeId.replaceAll("-", "")}`;
+  return `${corps}.${signer(secret, corps)}`;
+}
+
+export const estQrEchange = (contenu: string) => contenu.trim().startsWith(`${PREFIXE_ECHANGE}.`);
+
+export function lireQrEchange(secret: string, contenu: string): string | null {
+  const parts = contenu.trim().split(".");
+  if (parts.length !== 3 || parts[0] !== PREFIXE_ECHANGE || !/^[0-9a-f]{32}$/.test(parts[1])) return null;
+  if (!egalConstant(signer(secret, `${parts[0]}.${parts[1]}`), parts[2])) return null;
+  const h = parts[1];
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}

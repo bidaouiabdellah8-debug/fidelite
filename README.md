@@ -3,7 +3,16 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 4 (préparer la carte Wallet)
+## État : semaine 5 (récompenses)
+
+- Le client appuie sur « Utiliser » : un QR d'échange s'affiche, valable 5 minutes et utilisable une seule fois. Rien n'est retiré tant que le serveur ne l'a pas scanné
+- La caisse reconnaît toute seule le QR scanné : carte (gagner des points) ou récompense (« Servir : Café offert » en grand, points retirés)
+- Le même code ne sert jamais deux fois, même scanné par deux serveurs en même temps ; une nouvelle demande remplace la précédente ; le code fixe Wallet et le QR personnel ne permettent pas d'échanger
+- Catalogue géré par le patron : ajouter, changer le prix ou le stock, activer ou désactiver. Le prix d'une demande en cours reste celui du moment de la demande
+- Tâche de nuit `npm run taches:nuit` : échanges expirés, points expirés après `validite_mois` sans visite (chaque visite repousse l'échéance), liste des rappels 14 jours avant (l'envoi viendra avec le fournisseur SMS/WhatsApp)
+- API : `POST /api/echanges`, `GET /api/echanges/{id}`, `POST /api/echanges/{id}/annuler`, `POST /api/echanges/valider`, `GET/POST /api/recompenses`, `PUT /api/recompenses/{id}`
+
+## Semaine 4 (préparer la carte Wallet)
 
 - Code fixe par carte pour la future carte Google Wallet : il ne sert qu'à gagner des points chez ce commerce, avec les mêmes plafonds, et se renouvelle s'il fuit
 - Le patron enregistre l'adresse et la position GPS de sa boutique (bouton « Utiliser ma position », vérification sur OpenStreetMap) ; positions hors du Maroc refusées
@@ -85,6 +94,9 @@ QR_SECRET=<32 caractères aléatoires ou plus>
 AUTH_SECRET=<32 caractères aléatoires ou plus>
 
 docker compose up -d --build    # base + migrations + démo + appli sur le port 3000
+
+# Tâche de nuit (crontab du serveur, chaque nuit à 3 h) :
+# 0 3 * * * cd /chemin/fidelite && docker compose run --rm migrer npm run taches:nuit
 ```
 
 La base n'est pas exposée sur internet. Mettre un proxy HTTPS (Caddy ou Nginx) devant le port 3000.
@@ -105,6 +117,5 @@ tests/                   tests du registre et de la logique
 ## Prochaines étapes (plan du document d'étude)
 
 - Semaine 4 : reste du bloc « points » (mode hors connexion de la caisse, à finir avec les tests en 3G)
-- Semaine 5 : récompenses (échange par QR à usage unique, expiration automatique)
 - Semaine 6 : tableaux de bord et alertes de fraude
 - Semaines 7-8 : tests sur Android bon marché en 3G, textes en darija, essai dans un vrai café
