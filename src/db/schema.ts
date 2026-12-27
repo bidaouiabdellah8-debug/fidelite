@@ -237,6 +237,8 @@ export const cartes = pgTable(
      * récompense garde son QR à usage unique. Renouvelable s'il fuit.
      */
     qrFixe: varchar({ length: 40 }).unique(),
+    /** Semaine 7 : le client a demandé le lien « Ajouter à Google Wallet » (la carte est alors synchronisée). */
+    walletDemandeeLe: timestamp({ withTimezone: true }),
     creeLe: horodatage(),
   },
   (t) => [
@@ -498,4 +500,29 @@ export const alertes = pgTable(
     creeLe: horodatage(),
   },
   (t) => [index().on(t.traiteeLe, t.creeLe), index().on(t.commercantId)],
+);
+
+// ---------- Semaine 7 : Google Wallet ----------
+
+/**
+ * Dernier état envoyé à Google pour chaque classe (commerce) et objet (carte) :
+ * on n'appelle l'API que si le contenu a changé (solde, offres, positions).
+ */
+export const walletSynchro = pgTable("wallet_synchro", {
+  /** Identifiant Google : « <issuer>.commerce-<uuid> » ou « <issuer>.carte-<uuid> ». */
+  ressource: varchar({ length: 200 }).primaryKey(),
+  empreinte: varchar({ length: 64 }).notNull(),
+  synchroLe: horodatage(),
+});
+
+/** Une notification par offre et par carte, au plus (Google limite à 3 par carte et par 24 h). */
+export const walletNotifications = pgTable(
+  "wallet_notifications",
+  {
+    id: bigserial({ mode: "number" }).primaryKey(),
+    carteId: uuid().notNull().references(() => cartes.id, { onDelete: "cascade" }),
+    offreId: uuid().notNull().references(() => offres.id, { onDelete: "cascade" }),
+    envoyeeLe: horodatage(),
+  },
+  (t) => [uniqueIndex().on(t.carteId, t.offreId)],
 );
