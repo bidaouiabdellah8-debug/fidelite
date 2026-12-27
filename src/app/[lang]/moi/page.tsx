@@ -1,4 +1,5 @@
-/** Espace client : mes cartes, soldes et prochaine récompense. Le QR personnel arrive en semaine 3. */
+/** Espace client : mes cartes, soldes, prochaine récompense et accès à mon QR. */
+import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/db";
 import { sessionClient } from "@/lib/http";
@@ -14,6 +15,9 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
   return (
     <>
       {session.client.prenom && <p className="mb-3 text-stone-600">{t(d.moi.bonjour, { prenom: session.client.prenom })}</p>}
+      <Link href={`/${lang}/moi/qr`} className="mb-4 block rounded-xl bg-stone-900 px-4 py-4 text-center text-lg font-semibold text-white">
+        {d.qr.voir}
+      </Link>
       {cartes.length === 0 && <p>{d.moi.aucune}</p>}
       <ul className="space-y-3">
         {cartes.map((c) => (
