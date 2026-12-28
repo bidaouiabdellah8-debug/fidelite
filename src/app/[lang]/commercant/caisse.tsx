@@ -2,8 +2,10 @@
 /**
  * Écran de caisse (ouvert toute la journée) : scanner le QR du client ou taper
  * son numéro, taper le montant, valider. Objectif du doc : moins de 10 secondes.
+ * Sans réseau, le gain est gardé sur le téléphone et envoyé au retour du réseau.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { envoyerFile, garder, operationsEnAttente, operationsRefusees, oublierRefus, type OperationRefusee } from "@/lib/file-hors-connexion";
 import { messageErreur, t } from "@/lib/texte";
 import type { Dictionnaire } from "../dictionnaires";
 
@@ -21,6 +23,15 @@ type Ligne = {
 
 const champ = "w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-2xl outline-none focus:border-teal-600";
 const nouvelleCle = () => crypto.randomUUID();
+
+/** Envoi d'une opération gardée hors connexion ; `null` si le réseau ne répond toujours pas. */
+async function envoyerGarde(op: { cle: string; qr?: string; telephone?: string; montantDh: number; scanneLe: string }) {
+  const r = await fetch("/api/mouvements/gain", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ qr: op.qr, telephone: op.telephone, montantDh: op.montantDh, cleUnique: op.cle, scanneLe: op.scanneLe }),
+  }).catch(() => null);
+  return r ? { statut: r.status, json: await r.json().catch(() => null) } : null;
+}
 
 async function poster(url: string, corps: unknown) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
@@ -63,6 +74,11 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
   const [service, setService] = useState<Service | null>(null);
   const [journee, setJournee] = useState<Ligne[]>([]);
   const [aConfirmer, setAConfirmer] = useState<Ligne | null>(null);
+  const [garde, setGarde] = useState(false);
+  const [enAttente, setEnAttente] = useState(0);
+  const [refusees, setRefusees] = useState<OperationRefusee[]>([]);
+  const qrLuLe = useRef<string | null>(null);
+  const envoiEnCours = useRef(false);
   // Même clé tant que la même opération est retentée : jamais comptée deux fois.
   const cle = useRef(nouvelleCle());
   const refMontant = useRef<HTMLInputElement>(null);
@@ -77,6 +93,28 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
     void chargerJournee();
   }, [chargerJournee]);
 
+  /** Envoie la file hors connexion (au retour du réseau, toutes les 30 s, ou à la demande). */
+  const viderFile = useCallback(async () => {
+    if (envoiEnCours.current) return;
+    envoiEnCours.current = true;
+    try {
+      const avant = operationsEnAttente(localStorage).length;
+      const bilan = avant ? await envoyerFile(localStorage, envoyerGarde) : null;
+      setEnAttente(operationsEnAttente(localStorage).length);
+      setRefusees(operationsRefusees(localStorage));
+      if (bilan && bilan.envoyees + bilan.refusees > 0) void chargerJournee();
+    } finally {
+      envoiEnCours.current = false;
+    }
+  }, [chargerJournee]);
+  useEffect(() => {
+    // Lecture du stockage du téléphone au montage, puis envois réguliers.
+    void viderFile();
+    const minuterie = setInterval(() => void viderFile(), 30_000);
+    window.addEventListener("online", viderFile);
+    return () => { clearInterval(minuterie); window.removeEventListener("online", viderFile); };
+  }, [viderFile]);
+
   const qrLu = useCallback(async (contenu: string) => {
     setErreur(null);
     if (contenu.startsWith("E1.")) {
@@ -90,12 +128,14 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
       return;
     }
     setQr(contenu);
+    qrLuLe.current = new Date().toISOString(); // heure du scan, utile si le réseau tombe
     setTimeout(() => refMontant.current?.focus(), 50);
   }, [d.erreurs, chargerJournee]);
 
   function recommencer() {
-    setQr(null); setTelephone(""); setMontant(""); setResultat(null); setService(null); setErreur(null);
+    setQr(null); setTelephone(""); setMontant(""); setResultat(null); setService(null); setErreur(null); setGarde(false);
     cle.current = nouvelleCle();
+    qrLuLe.current = null;
   }
 
   async function valider(e: React.FormEvent) {
@@ -114,7 +154,15 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
         if (r.json?.erreur === "qr_expire" || r.json?.erreur === "qr_invalide") setQr(null);
       }
     } catch {
-      setErreur(d.erreurs.reseau); // même clé gardée : renvoyer ne comptera pas deux fois
+      // Pas de réseau : on garde l'opération sur le téléphone, avec la même clé
+      // (si l'envoi était quand même arrivé, il ne sera pas compté deux fois).
+      const op = {
+        cle: cle.current, montantDh: Number(montant.replace(",", ".")),
+        ...(mode === "scanner" ? { qr: qr! } : { telephone }),
+        scanneLe: (mode === "scanner" && qrLuLe.current) || new Date().toISOString(),
+      };
+      if (garder(localStorage, op)) { setGarde(true); setEnAttente(operationsEnAttente(localStorage).length); }
+      else setErreur(d.erreurs.reseau);
     } finally {
       setAttente(false);
     }
@@ -135,6 +183,20 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
           <p className="text-4xl font-bold">{t(c.servir, { nom: lang === "ar" && service.recompense.nomAr ? service.recompense.nomAr : service.recompense.nom })}</p>
           <p className="mt-2 text-lg">{service.client.prenom ?? `••${service.client.telephoneFin}`}</p>
           <p>{t(c.pointsRetires, { n: service.points, solde: service.solde })}</p>
+        </div>
+        <button className="w-full rounded-xl bg-stone-900 px-4 py-4 text-lg font-semibold text-white" onClick={recommencer} autoFocus>
+          {c.suivant}
+        </button>
+      </div>
+    );
+  }
+
+  if (garde) {
+    return (
+      <div className="space-y-3 text-center">
+        <div className="rounded-2xl bg-amber-100 p-6 text-amber-900 ring-1 ring-amber-300">
+          <p className="text-2xl font-bold">{c.garde}</p>
+          <p className="mt-2">{c.gardeDetail}</p>
         </div>
         <button className="w-full rounded-xl bg-stone-900 px-4 py-4 text-lg font-semibold text-white" onClick={recommencer} autoFocus>
           {c.suivant}
@@ -164,6 +226,26 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
   const pret = (mode === "scanner" ? Boolean(qr) : telephone.length >= 9) && Number(montant.replace(",", ".")) > 0;
   return (
     <div className="space-y-4">
+      {enAttente > 0 && (
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-amber-100 p-3 text-sm text-amber-900">
+          <span>{t(c.enAttente, { n: enAttente })}</span>
+          <button type="button" className="rounded-lg border border-amber-400 bg-white px-2 py-1" onClick={() => void viderFile()}>{c.envoyer}</button>
+        </div>
+      )}
+      {refusees.length > 0 && (
+        <div className="rounded-xl bg-red-50 p-3 text-sm text-red-800">
+          <p className="font-semibold">{c.refusees}</p>
+          <ul className="mt-1 space-y-1">
+            {refusees.map((r) => (
+              <li key={r.cle} dir="auto">
+                {new Date(r.scanneLe).toLocaleTimeString(lang === "ar" ? "ar-MA" : "fr-MA", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" })}
+                {" · "}{r.montantDh} DH · {messageErreur(d.erreurs, { erreur: r.erreur })}
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="mt-2 rounded-lg border border-red-300 bg-white px-2 py-1" onClick={() => { oublierRefus(localStorage); setRefusees([]); }}>{c.compris}</button>
+        </div>
+      )}
       <form onSubmit={valider} className="space-y-3">
         <div className="grid grid-cols-2 gap-2 rounded-xl bg-stone-200 p-1 text-sm">
           {(["scanner", "numero"] as const).map((m) => (

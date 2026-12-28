@@ -110,7 +110,8 @@ describe("échanger une récompense (exemple du doc : 156 points, café à 120)"
     const a = await cafe(); const b = await cafe();
     const { cl, carte } = await clientAvec(a.serveur, 100);
     expect(await erreur(demanderEchange(db, { clientId: cl.id, recompenseId: a.cafeOffert.id }, ctx()))).toMatchObject({ code: "solde_insuffisant", details: { manque: 20 } });
-    await crediterPoints(db, { employe: a.serveur, identification: { qr: emettreQrClient(secretQr, cl.id, horloge).contenu }, montantDh: 50, cleUnique: randomUUID() }, ctx());
+    // Un autre QR (émis 30 s plus tôt) : chaque QR signé ne rapporte qu'une fois.
+    await crediterPoints(db, { employe: a.serveur, identification: { qr: emettreQrClient(secretQr, cl.id, new Date(horloge.getTime() - 30_000)).contenu }, montantDh: 50, cleUnique: randomUUID() }, ctx());
     const d = await demanderEchange(db, { clientId: cl.id, recompenseId: a.cafeOffert.id }, ctx());
     expect((await erreur(validerEchange(db, { employe: b.serveur, qr: d.qr }, ctx()))).code).toBe("autre_commerce");
     expect((await erreur(validerEchange(db, { employe: a.serveur, qr: d.qr.slice(0, -2) + "xx" }, ctx()))).code).toBe("qr_invalide");

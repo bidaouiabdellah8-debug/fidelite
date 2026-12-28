@@ -10,6 +10,8 @@ const Schema = z.object({
   telephone: z.string().max(30).optional(),
   montantDh: z.number().positive().max(100_000),
   cleUnique: z.string().min(8).max(64),
+  /** Gain fait hors connexion : heure du scan sur le téléphone de la caisse. */
+  scanneLe: z.iso.datetime({ offset: true }).optional(),
 }).refine((v) => Boolean(v.qr) !== Boolean(v.telephone), "qr ou telephone");
 
 export async function POST(req: Request) {
@@ -20,6 +22,7 @@ export async function POST(req: Request) {
   try {
     const r = await crediterPoints(db(), {
       employe: session.employe, montantDh: p.montantDh, cleUnique: p.cleUnique,
+      scanneLe: p.scanneLe ? new Date(p.scanneLe) : undefined,
       identification: p.qr ? { qr: p.qr } : { telephone: p.telephone! },
     }, { maintenant: new Date(), secretQr: secretQr() });
     return Response.json(r, { status: r.rejoue ? 200 : 201 });

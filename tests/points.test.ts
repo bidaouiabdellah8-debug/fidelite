@@ -123,6 +123,7 @@ describe("gagner des points", () => {
     const cl = await client();
     horloge = new Date("2027-05-12T21:00:00Z"); // 21 h à Casablanca
     await crediterPoints(db, { employe: serveur, identification: qr(cl.id), montantDh: 80, cleUnique: cle() }, ctx());
+    avancer(1); // nouveau QR : chaque QR signé ne rapporte qu'une fois
     const e = await erreur(crediterPoints(db, { employe: serveur, identification: qr(cl.id), montantDh: 30, cleUnique: cle() }, ctx()));
     expect(e).toMatchObject({ code: "plafond_jour", details: { restant: 20 } });
     horloge = new Date("2027-05-13T00:30:00Z"); // 0 h 30 le lendemain à Casablanca
