@@ -55,6 +55,11 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **Stamp Me** (bons à usage unique) → chaque QR signé ne rapporte qu'une fois, même envoyé plus tard avec une autre clé.
 - **[CNDP, loi 09-08](https://www.cndp.ma/)** : informer la personne (responsable, finalité, durée, droits d'accès, de rectification et d'opposition, numéro de déclaration) → page `/fr/conditions`, liée depuis l'inscription.
 
+## Semaine 9 (finitions)
+- **CNDP, loi 09-08** : droit d'accès, de rectification et d'opposition → téléchargement des données et suppression du compte depuis l'espace client, tracés dans `journal`.
+- **Square Loyalty** et **Stamp Me** : affiche ou présentoir de comptoir avec le QR d'inscription → affiche imprimable générée pour chaque commerce.
+- **Chrome DevTools, profil « 3G lente »** (400 ms de latence, environ 400 kbit/s) et ralentissement du processeur × 4 pour imiter un Android bon marché → mesure des pages client, inscription et caisse.
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

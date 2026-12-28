@@ -8,6 +8,7 @@ import { cartesDuClient } from "@/services/cartes";
 import { BoutonDeconnexion } from "../../deconnexion";
 import { AccordOffres } from "./accord-offres";
 import { BoutonEchange } from "./echange";
+import { MesDonnees } from "./mes-donnees";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../dictionnaires";
 
 async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
@@ -71,6 +72,7 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
         ))}
       </ul>
       <div className="mt-6"><BoutonDeconnexion type="client" texte={d.moi.deconnexion} /></div>
+      <MesDonnees textes={d.donnees} />
     </>
   );
 }

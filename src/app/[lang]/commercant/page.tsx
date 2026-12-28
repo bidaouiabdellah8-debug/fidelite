@@ -1,4 +1,5 @@
 /** Espace commerçant : connexion par PIN, puis l'écran de caisse (scanner, montant, opérations du jour). */
+import Link from "next/link";
 import { Suspense } from "react";
 import { sessionEmploye } from "@/lib/http";
 import { BoutonDeconnexion } from "../../deconnexion";
@@ -25,6 +26,9 @@ async function Espace({ d, lang }: { d: Dictionnaire; lang: Langue }) {
       </div>
       {employe.role === "patron" && (
         <>
+          <Link href={`/${lang}/commercant/affiche`} className="mb-8 block rounded-xl border border-stone-300 bg-white px-4 py-3 text-center font-medium">
+            {d.commercant.affiche}
+          </Link>
           <div className="mb-8"><Statistiques d={{ stats: d.stats }} lang={lang} /></div>
           <div className="mb-8"><Catalogue d={{ catalogue: d.catalogue, erreurs: d.erreurs }} /></div>
           <div className="mb-8"><Offres d={{ offres: d.offres, erreurs: d.erreurs }} lang={lang} /></div>
