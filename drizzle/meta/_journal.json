@@ -29,6 +29,13 @@
       "when": 1798374565834,
       "tag": "0003_offres",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798374843441,
+      "tag": "0004_qr_fixe",
+      "breakpoints": true
     }
   ]
 }

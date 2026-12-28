@@ -98,7 +98,8 @@
     "offre_invalide": "Offre invalide : vérifiez le titre (3 caractères minimum) et la date de fin (60 jours maximum).",
     "trop_d_offres": "Maximum {max} offres en cours.",
     "offre_introuvable": "Offre introuvable.",
-    "carte_introuvable": "Carte introuvable."
+    "carte_introuvable": "Carte introuvable.",
+    "position_invalide": "Position hors du Maroc : vérifiez les coordonnées."
   },
   "qr": {
     "titre": "Mon QR",
@@ -150,5 +151,18 @@
     "retirer": "Retirer",
     "aVenir": "Commence le {date}",
     "promesse": "Visible dans « Mes cartes » des clients qui ont accepté vos offres."
+  },
+  "boutique": {
+    "titre": "Adresse et position de la boutique",
+    "pourquoi": "Elle servira à la carte Google Wallet : le téléphone du client affichera la carte quand il passe à proximité. Nous ne recevons jamais la position des clients.",
+    "adresse": "Adresse",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "maPosition": "Utiliser ma position (à faire dans la boutique)",
+    "verifier": "Vérifier sur la carte",
+    "enregistrer": "Enregistrer",
+    "enregistre": "Position enregistrée ✓",
+    "nonDefinie": "Position pas encore définie.",
+    "gpsRefuse": "Position refusée ou indisponible : autorisez la localisation, ou saisissez les coordonnées."
   }
 }

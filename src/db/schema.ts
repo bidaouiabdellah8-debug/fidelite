@@ -230,6 +230,13 @@ export const cartes = pgTable(
     accordOffres: boolean().notNull().default(false),
     /** Date du dernier changement d'accord (preuve ; l'historique complet est dans `journal`). */
     accordOffresLe: timestamp({ withTimezone: true }),
+    /**
+     * Code fixe de la future carte Wallet (une carte Wallet ne peut pas afficher un
+     * QR qui change toutes les 2 minutes). Il ne sert qu'à GAGNER des points, et
+     * seulement chez ce commerce, avec les mêmes plafonds ; l'échange d'une
+     * récompense garde son QR à usage unique. Renouvelable s'il fuit.
+     */
+    qrFixe: varchar({ length: 40 }).unique(),
     creeLe: horodatage(),
   },
   (t) => [

@@ -6,7 +6,7 @@
  *
  * Format : F1.<clientId sans tirets>.<émis le, secondes>.<signature base64url>
  */
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { egalConstant } from "./secret";
 
 export const QR_VALIDITE_SEC = 120;
@@ -43,3 +43,14 @@ export function lireQrClient(secret: string, contenu: string, maintenant: Date):
   const h = parts[1];
   return { ok: true, clientId: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}` };
 }
+
+// ---------- Code fixe (carte Wallet) ----------
+
+const PREFIXE_FIXE = "W1";
+
+/** Nouveau code fixe aléatoire (128 bits). Il identifie une carte, il ne prouve rien d'autre. */
+export function nouveauQrFixe(): string {
+  return `${PREFIXE_FIXE}.${randomBytes(16).toString("base64url")}`;
+}
+
+export const estQrFixe = (contenu: string) => /^W1\.[A-Za-z0-9_-]{22}$/.test(contenu.trim());

@@ -3,7 +3,13 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : offres dans l'appli web
+## État : semaine 4 (préparer la carte Wallet)
+
+- Code fixe par carte pour la future carte Google Wallet : il ne sert qu'à gagner des points chez ce commerce, avec les mêmes plafonds, et se renouvelle s'il fuit
+- Le patron enregistre l'adresse et la position GPS de sa boutique (bouton « Utiliser ma position », vérification sur OpenStreetMap) ; positions hors du Maroc refusées
+- API : `GET/PUT /api/boutique`
+
+## Offres dans l'appli web
 
 - Le patron publie une offre (titre en français, en arabe en option, détails, date de fin, 60 jours au plus, 5 offres en cours au plus) et voit combien de clients la verront
 - Elle s'affiche dans « Mes cartes », seulement pour les clients qui ont accepté les offres **de ce commerce**
