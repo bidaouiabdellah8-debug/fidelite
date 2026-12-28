@@ -4,6 +4,7 @@ import { sessionEmploye } from "@/lib/http";
 import { BoutonDeconnexion } from "../../deconnexion";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../dictionnaires";
 import { Caisse } from "./caisse";
+import { Catalogue } from "./catalogue";
 import { ConnexionEmploye } from "./connexion";
 import { Offres } from "./offres";
 import { PositionBoutique } from "./position";
@@ -23,6 +24,7 @@ async function Espace({ d, lang }: { d: Dictionnaire; lang: Langue }) {
       </div>
       {employe.role === "patron" && (
         <>
+          <div className="mb-8"><Catalogue d={{ catalogue: d.catalogue, erreurs: d.erreurs }} /></div>
           <div className="mb-8"><Offres d={{ offres: d.offres, erreurs: d.erreurs }} lang={lang} /></div>
           <div className="mb-8"><PositionBoutique d={{ boutique: d.boutique, erreurs: d.erreurs }} /></div>
         </>

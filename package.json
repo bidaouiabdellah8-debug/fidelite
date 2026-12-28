@@ -11,7 +11,8 @@
     "db:migrer": "tsx scripts/migrer.mts",
     "db:demo": "tsx scripts/demo.mts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "taches:nuit": "tsx scripts/taches-nuit.mts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

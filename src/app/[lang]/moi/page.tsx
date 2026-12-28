@@ -6,6 +6,7 @@ import { sessionClient } from "@/lib/http";
 import { cartesDuClient } from "@/services/cartes";
 import { BoutonDeconnexion } from "../../deconnexion";
 import { AccordOffres } from "./accord-offres";
+import { BoutonEchange } from "./echange";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../dictionnaires";
 
 async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
@@ -27,7 +28,14 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
             <p className="text-lg font-semibold">{c.commerce.nom}</p>
             <p className="my-2 text-3xl font-bold">{t(d.moi.solde, { n: c.solde })}</p>
             {c.disponibles.length > 0 && (
-              <p className="text-sm">{t(d.moi.disponible, { nom: c.disponibles.map(nom).join(", ") })}</p>
+              <ul className="mt-2 space-y-2">
+                {c.disponibles.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm">
+                    <span>{nom(r)} · {t(d.commerce.points, { n: r.prixPoints })}</span>
+                    <BoutonEchange recompenseId={r.id} nom={nom(r)} d={{ echange: d.echange, erreurs: d.erreurs }} />
+                  </li>
+                ))}
+              </ul>
             )}
             {c.prochaine && (
               <>

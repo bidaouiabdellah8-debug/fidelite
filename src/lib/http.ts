@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { ErreurCompte, lireSession } from "@/services/comptes";
 import { ErreurPoints } from "@/services/points";
 import { ErreurOffre } from "@/services/offres";
+import { ErreurRecompense } from "@/services/recompenses";
 
 export const COOKIE_CLIENT = "fid_client";
 export const COOKIE_EMPLOYE = "fid_employe";
@@ -32,6 +33,14 @@ const STATUTS_POINTS: Record<ErreurPoints["code"], number> = {
 
 export function reponseErreur(e: unknown): Response {
   if (e instanceof ErreurCompte) return Response.json({ erreur: e.code, ...e.details }, { status: STATUTS[e.code] });
+  if (e instanceof ErreurRecompense) {
+    const statut = {
+      interdit: 403, recompense_introuvable: 404, carte_introuvable: 404, solde_insuffisant: 409, rupture: 409,
+      qr_invalide: 400, pas_un_qr_echange: 400, echange_introuvable: 404, echange_expire: 410, deja_servi: 409,
+      echange_annule: 410, autre_commerce: 403, recompense_invalide: 400,
+    }[e.code];
+    return Response.json({ erreur: e.code, ...e.details }, { status: statut });
+  }
   if (e instanceof ErreurOffre) {
     const statut = { interdit: 403, offre_invalide: 400, trop_d_offres: 409, offre_introuvable: 404, carte_introuvable: 404 }[e.code];
     return Response.json({ erreur: e.code, ...e.details }, { status: statut });
