@@ -3,7 +3,17 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 6 (tableaux de bord et alertes de fraude)
+## État : semaine 7 (carte Google Wallet, Android)
+
+- Bouton « Ajouter à Google Wallet » sur chaque carte de « Mes cartes ». Il n'apparaît que si Google Wallet est configuré sur le serveur
+- La carte Wallet affiche le nom du commerce, le solde, le code fixe (gain de points seulement, jamais d'échange) et les offres si le client les a acceptées
+- Les positions des boutiques (10 au plus) sont envoyées à Google : le téléphone peut afficher la carte quand le client passe près du commerce. Google choisit la distance et le texte, et le client doit autoriser la position. Aucune position du client n'arrive chez nous
+- Synchronisation `npm run wallet:synchro` (toutes les 5 minutes avec cron) : soldes, offres et positions, seulement ce qui a changé ; une notification par nouvelle offre et par carte qui l'accepte (Google limite à 3 par carte et par 24 h)
+- Configuration : `APP_URL`, `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_COMPTE_SERVICE` (voir `.env.example`)
+- Avant la mise en ligne : créer le compte émetteur dans la Google Pay & Wallet Console et un compte de service Google Cloud ; Google doit valider la carte avant que le public puisse l'ajouter ; remplacer le bouton par le badge officiel « Add to Google Wallet » (règles de marque de Google)
+- API : `GET /api/moi/cartes/{id}/wallet` (redirige vers Google)
+
+## Semaine 6 (tableaux de bord et alertes de fraude)
 
 - Statistiques du patron (7, 30 ou 90 jours) : clients inscrits et nouveaux, taux de retour (clients revenus un autre jour), visites par jour, points donnés, points en attente chez les clients, récompenses servies et les plus demandées, activité par employé. Les gains annulés ne comptent pas ; les jours sont ceux du Maroc
 - Console administrateur `/fr/admin` (en français seulement, usage interne) : chiffres de la plateforme, liste des commerces avec leur activité, création d'un commerce prêt à l'emploi (règles, boutique, patron et son PIN), changement de formule, suspension (ferme tout de suite les caisses ouvertes), journal des actions
@@ -114,7 +124,7 @@ Démo uniquement : PIN patron 1234, PIN serveur 5678.
 
 ```
 drizzle/                 migrations SQL (0001_registre.sql = protections du registre)
-scripts/                 migrer.mts, demo.mts, taches-nuit.mts, admin.mts
+scripts/                 migrer.mts, demo.mts, taches-nuit.mts, admin.mts, wallet-synchro.mts
 src/db/schema.ts         les 11 tables
 src/lib/                 calcul des points, PIN, numéro marocain
 src/app/[lang]/          pages en français et en arabe

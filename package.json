@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "taches:nuit": "tsx scripts/taches-nuit.mts",
-    "admin:creer": "tsx scripts/admin.mts"
+    "admin:creer": "tsx scripts/admin.mts",
+    "wallet:synchro": "tsx scripts/wallet-synchro.mts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

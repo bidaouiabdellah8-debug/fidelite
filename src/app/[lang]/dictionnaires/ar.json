@@ -53,7 +53,9 @@
     "manque": "باقي ليك {n} نقطة باش تاخد: {nom}",
     "disponible": "متوفر دابا: {nom}",
     "deconnexion": "خروج",
-    "bonjour": "مرحبا {prenom}"
+    "bonjour": "مرحبا {prenom}",
+    "ajouterWallet": "أضف إلى Google Wallet",
+    "walletAide": "أندرويد: بطاقتك وعروضك في Google Wallet. يمكن أن تظهر عندما تمر قرب المحل، إذا سمحت بذلك."
   },
   "commercant": {
     "connexion": "دخول الخدّام",

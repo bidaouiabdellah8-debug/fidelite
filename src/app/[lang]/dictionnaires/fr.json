@@ -53,7 +53,9 @@
     "manque": "Encore {n} points pour : {nom}",
     "disponible": "Disponible maintenant : {nom}",
     "deconnexion": "Se déconnecter",
-    "bonjour": "Bonjour {prenom}"
+    "bonjour": "Bonjour {prenom}",
+    "ajouterWallet": "Ajouter à Google Wallet",
+    "walletAide": "Android : votre carte et vos offres dans Google Wallet. Elle peut s'afficher quand vous passez près du commerce, si vous l'autorisez."
   },
   "commercant": {
     "connexion": "Connexion employé",

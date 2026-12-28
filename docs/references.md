@@ -44,6 +44,11 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **[Clover, réduire la fraude fidélité](https://blog.clover.com/how-to-reduce-loyalty-program-fraud)** et **[Paystone](https://paystone.com/blog/3-types-of-loyalty-fraud-and-how-to-prevent-them)** : fraude interne (employé qui crédite ses proches) et comptes « farmés » puis vidés → alertes « employé très généreux » et « échanges dans plusieurs commerces ».
 - **Document d'étude** (« Fraude ») : plus de 3 gains par jour, gains la nuit, alerte vérifiée par une personne avant toute sanction → alertes à classer « normal » ou « fraude », aucun blocage automatique.
 
+## Semaine 7 (Google Wallet)
+- **[Google Wallet, JWT](https://developers.google.com/wallet/retail/loyalty-cards/use-cases/jwt)** : lien `https://pay.google.com/gp/v/save/<jwt>`, signé RS256 par le compte de service, `aud: "google"`, `typ: "savetowallet"`, classe et objet dans le jeton → `src/lib/google-wallet.ts`, sans dépendance.
+- **[Google Wallet, notifications](https://developers.google.com/wallet/retail/loyalty-cards/use-cases/trigger-push-notifications)** : `merchantLocations` (10 par classe), distance et texte choisis par Google, position « toujours » à autoriser par le client ; messages `TEXT_AND_NOTIFY` limités à 3 par carte et par 24 h → une seule notification par offre et par carte (`wallet_notifications`), les mises à jour de solde se font sans notification.
+- **[TROHET](https://trohet.app/)** et **Stamp Me** : carte Wallet avec le code de la carte et le solde, mis à jour à chaque passage → synchronisation toutes les 5 minutes, seulement si le contenu a changé (`wallet_synchro`).
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.
