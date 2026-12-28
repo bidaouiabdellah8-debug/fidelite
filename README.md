@@ -19,6 +19,7 @@ Le plan complet est dans le document d'étude « Système de fidélité à point
 - Synchronisation `npm run wallet:synchro` (toutes les 5 minutes avec cron) : soldes, offres et positions, seulement ce qui a changé ; une notification par nouvelle offre et par carte qui l'accepte (Google limite à 3 par carte et par 24 h)
 - Configuration : `APP_URL`, `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_COMPTE_SERVICE` (voir `.env.example`)
 - Avant la mise en ligne : créer le compte émetteur dans la Google Pay & Wallet Console et un compte de service Google Cloud ; Google doit valider la carte avant que le public puisse l'ajouter ; remplacer le bouton par le badge officiel « Add to Google Wallet » (règles de marque de Google)
+- Essai sans serveur : `npm run wallet:essai` affiche un lien vers une carte d'exemple, à ouvrir sur un Android connecté avec un compte autorisé dans la console (mode démo). Il faut `GOOGLE_WALLET_ISSUER_ID`, `GOOGLE_WALLET_FICHIER_CLE` (chemin du fichier JSON, qui reste sur l'ordinateur) et `WALLET_LOGO_URL` (image publique en https)
 - API : `GET /api/moi/cartes/{id}/wallet` (redirige vers Google)
 
 ## Semaine 6 (tableaux de bord et alertes de fraude)

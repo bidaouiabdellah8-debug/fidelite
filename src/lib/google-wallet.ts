@@ -16,7 +16,11 @@
  */
 import { createSign } from "node:crypto";
 
-export type ConfigWallet = { issuerId: string; email: string; clePrivee: string; urlAppli: string };
+export type ConfigWallet = {
+  issuerId: string; email: string; clePrivee: string; urlAppli: string;
+  /** Logo de la carte (image publique en https). Par défaut : <APP_URL>/logo-wallet.png. */
+  urlLogo?: string;
+};
 
 /** Lit la configuration ; `null` si Google Wallet n'est pas (encore) configuré. */
 export function configWallet(env: Record<string, string | undefined> = process.env): ConfigWallet | null {
@@ -29,7 +33,7 @@ export function configWallet(env: Record<string, string | undefined> = process.e
     client_email?: string; private_key?: string;
   };
   if (!json.client_email || !json.private_key) throw new Error("GOOGLE_WALLET_COMPTE_SERVICE : client_email ou private_key manquant");
-  return { issuerId, email: json.client_email, clePrivee: json.private_key, urlAppli };
+  return { issuerId, email: json.client_email, clePrivee: json.private_key, urlAppli, urlLogo: env.WALLET_LOGO_URL?.trim() || undefined };
 }
 
 const b64url = (v: string | Buffer) => Buffer.from(v).toString("base64url");
@@ -60,7 +64,7 @@ export function classeFidelite(c: ConfigWallet, commerce: CommerceWallet) {
     issuerName: commerce.nom.slice(0, 40),
     programName: "Carte de fidélité",
     programLogo: {
-      sourceUri: { uri: `${c.urlAppli}/logo-wallet.png` },
+      sourceUri: { uri: c.urlLogo ?? `${c.urlAppli}/logo-wallet.png` },
       contentDescription: { defaultValue: { language: "fr", value: commerce.nom } },
     },
     hexBackgroundColor: "#0f766e",
