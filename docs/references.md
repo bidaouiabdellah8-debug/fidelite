@@ -16,6 +16,17 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **Square Loyalty** : le client s'inscrit avec son seul numéro de mobile, au moment de payer → formulaire en une étape sur la page du QR comptoir.
 - **Document d'étude** (« Vol de compte client », « Téléphone du commerce volé ») : 5 essais puis 15 minutes de blocage ; session liée à l'appareil et révocable → `sessions.revoque_le`.
 
+## Semaine 3 (gagner des points)
+- **Stamp Me** : bons animés et horodatés pour qu'une capture d'écran ne serve à rien, délai minimum entre deux tampons → QR signé (HMAC) qui expire au bout de 2 minutes et se renouvelle tout seul (`src/lib/qr.ts`), `delai_entre_gains_minutes`.
+- **Square Loyalty** : le caissier retrouve le client par son numéro de mobile → mode « Taper le numéro » de la caisse, pour le client sans smartphone.
+- **Document d'étude** (« Comment une opération se passe en caisse ») : le serveur ne fait que scanner et taper le montant, tout est vérifié par le serveur central ; le patron annule une erreur dans la journée et le serveur la refait aussitôt.
+- **Heure légale** : le Maroc est revenu définitivement à l'heure GMT le 20 septembre 2026 ([Le360](https://fr.le360.ma/societe/retour-definitif-a-lheure-gmt-dimanche-20-septembre-2026_ZI5T7JUP7VG7ZLP7KJVY3CGA3E/)). Les plafonds « du jour » utilisent le fuseau `Africa/Casablanca` de la base, jamais un décalage écrit en dur.
+
+## Offres (appli web)
+- **Étude « Offres et notifications à 100 m »** : le commerçant écrit son offre une fois avec une date de fin ; elle s'affiche dans « Mes cartes » des clients qui ont accepté. On promet « quand le client passe à proximité », jamais « à 100 m ».
+- **[Fiche CNDP sur la prospection](https://www.cndp.ma/wp-content/uploads/2025/07/fiche_CNDP_Prospection_RT_fr.pdf)** : consentement préalable, refus possible à tout moment et sans frais → accord enregistré carte par carte (`cartes.accord_offres`), bouton de retrait sur chaque carte, chaque changement tracé dans `journal`.
+- **[TROHET](https://trohet.app/)** (concurrent marocain) : offres et carte Wallet « À proximité » sans recevoir la position des clients. Même principe ici : la plateforme ne reçoit ni ne stocke aucune position.
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

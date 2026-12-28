@@ -1,9 +1,11 @@
-/** Espace client : mes cartes, soldes et prochaine récompense. Le QR personnel arrive en semaine 3. */
+/** Espace client : mes cartes, soldes, prochaine récompense et accès à mon QR. */
+import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/db";
 import { sessionClient } from "@/lib/http";
 import { cartesDuClient } from "@/services/cartes";
 import { BoutonDeconnexion } from "../../deconnexion";
+import { AccordOffres } from "./accord-offres";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../dictionnaires";
 
 async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
@@ -14,6 +16,9 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
   return (
     <>
       {session.client.prenom && <p className="mb-3 text-stone-600">{t(d.moi.bonjour, { prenom: session.client.prenom })}</p>}
+      <Link href={`/${lang}/moi/qr`} className="mb-4 block rounded-xl bg-stone-900 px-4 py-4 text-center text-lg font-semibold text-white">
+        {d.qr.voir}
+      </Link>
       {cartes.length === 0 && <p>{d.moi.aucune}</p>}
       <ul className="space-y-3">
         {cartes.map((c) => (
@@ -32,6 +37,16 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
                 <p className="mt-1 text-sm">{t(d.moi.manque, { n: c.prochaine.manque, nom: nom(c.prochaine) })}</p>
               </>
             )}
+            {c.offres.map((o) => (
+              <div key={o.id} className="mt-3 rounded-xl bg-amber-300 p-3 text-stone-900">
+                <p className="font-semibold">{lang === "ar" && o.titreAr ? o.titreAr : o.titre}</p>
+                {(o.details || o.detailsAr) && <p className="text-sm">{lang === "ar" && o.detailsAr ? o.detailsAr : o.details}</p>}
+                <p className="mt-1 text-xs">
+                  {t(d.offres.jusquau, { date: o.finLe.toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-MA", { day: "numeric", month: "long", timeZone: "Africa/Casablanca" }) })}
+                </p>
+              </div>
+            ))}
+            <AccordOffres carteId={c.carteId} accord={c.accordOffres} textes={{ accepter: d.offres.accepter, refuser: d.offres.refuser }} />
           </li>
         ))}
       </ul>

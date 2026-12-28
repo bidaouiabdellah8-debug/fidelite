@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import type { z } from "zod";
 import { db } from "@/db";
 import { ErreurCompte, lireSession } from "@/services/comptes";
+import { ErreurPoints } from "@/services/points";
+import { ErreurOffre } from "@/services/offres";
 
 export const COOKIE_CLIENT = "fid_client";
 export const COOKIE_EMPLOYE = "fid_employe";
@@ -21,8 +23,20 @@ export async function corps<T extends z.ZodType>(req: Request, schema: T): Promi
   return r.success ? r.data : Response.json({ erreur: "requete_invalide" }, { status: 400 });
 }
 
+const STATUTS_POINTS: Record<ErreurPoints["code"], number> = {
+  interdit: 403, qr_invalide: 400, qr_expire: 400, telephone_invalide: 400, client_inconnu: 404, compte_bloque: 403,
+  montant_invalide: 400, sous_minimum: 400, au_dessus_plafond: 400, trop_rapproche: 429, plafond_jour: 429,
+  commerce_inactif: 403, mouvement_introuvable: 404, annulation_impossible: 400, deja_annule: 409,
+  hors_journee: 400, solde_insuffisant: 409,
+};
+
 export function reponseErreur(e: unknown): Response {
   if (e instanceof ErreurCompte) return Response.json({ erreur: e.code, ...e.details }, { status: STATUTS[e.code] });
+  if (e instanceof ErreurOffre) {
+    const statut = { interdit: 403, offre_invalide: 400, trop_d_offres: 409, offre_introuvable: 404, carte_introuvable: 404 }[e.code];
+    return Response.json({ erreur: e.code, ...e.details }, { status: statut });
+  }
+  if (e instanceof ErreurPoints) return Response.json({ erreur: e.code, ...e.details }, { status: STATUTS_POINTS[e.code] });
   console.error(e);
   return Response.json({ erreur: "erreur_serveur" }, { status: 500 });
 }
@@ -56,3 +70,5 @@ export async function sessionEmploye() {
   const s = await lire(COOKIE_EMPLOYE);
   return s?.type === "employe" ? s : null;
 }
+
+export const nonConnecte = () => Response.json({ erreur: "non_connecte" }, { status: 401 });
