@@ -254,7 +254,8 @@ export async function connecterEmploye(
 
 export type SessionLue =
   | { type: "client"; sessionId: string; client: { id: string; prenom: string | null; telephone: string } }
-  | { type: "employe"; sessionId: string; employe: { id: string; nom: string; role: Role; boutiqueId: string; commercantId: string; commerceNom: string } };
+  | { type: "employe"; sessionId: string; employe: { id: string; nom: string; role: Role; boutiqueId: string; commercantId: string; commerceNom: string } }
+  | { type: "admin"; sessionId: string; admin: { id: string; nom: string; identifiant: string } };
 
 export async function lireSession(db: Db, jeton: string | undefined, maintenant: Date): Promise<SessionLue | null> {
   if (!jeton) return null;
@@ -278,6 +279,11 @@ export async function lireSession(db: Db, jeton: string | undefined, maintenant:
       type: "employe", sessionId: session.id,
       employe: { id: ligne.e.id, nom: ligne.e.nom, role: ligne.e.role, boutiqueId: ligne.b.id, commercantId: ligne.c.id, commerceNom: ligne.c.nom },
     };
+  }
+  if (session.type === "admin" && session.administrateurId) {
+    const a = await db.query.administrateurs.findFirst({ where: eq(s.administrateurs.id, session.administrateurId) });
+    if (!a || !a.actif) return null;
+    return { type: "admin", sessionId: session.id, admin: { id: a.id, nom: a.nom, identifiant: a.identifiant } };
   }
   return null;
 }

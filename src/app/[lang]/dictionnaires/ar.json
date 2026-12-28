@@ -203,5 +203,26 @@
     "desactiver": "وقّف",
     "enregistrer": "سجّل",
     "conseil": "مرجع الدراسة: 120 نقطة لقهوة (تقريبا 2,5% من المبيعات)."
+  },
+  "stats": {
+    "titre": "الإحصائيات",
+    "periode": "{n} يوم",
+    "inscrits": "الزبناء المسجلون",
+    "nouveaux": "جدد",
+    "actifs": "الزبناء الذين حضروا",
+    "tauxRetour": "نسبة العودة",
+    "tauxRetourAide": "{revenus} من {actifs} عادوا في يوم آخر",
+    "visites": "الزيارات",
+    "pointsDonnes": "النقاط الممنوحة",
+    "enCirculation": "نقاط لدى الزبناء",
+    "recompensesServies": "المكافآت المقدمة",
+    "chiffre": "المشتريات المسجلة",
+    "visitesParJour": "الزيارات في اليوم",
+    "employes": "حسب الموظف",
+    "gains": "{n} عملية",
+    "recompensesPopulaires": "المكافآت الأكثر طلبا",
+    "aucuneRecompense": "لم تقدم أي مكافأة خلال هذه الفترة.",
+    "chargement": "جار التحميل…",
+    "dh": "{n} درهم"
   }
 }

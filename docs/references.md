@@ -37,6 +37,13 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **Square Loyalty** : expiration après N mois, rappel 14 jours avant → `expirerPoints` et `cartesARappeler` (tâche de nuit `npm run taches:nuit`).
 - **Starbucks Rewards 2026** : étoiles valables 6 mois, prolongées par chaque activité → l'échéance part de la dernière visite (gain ou échange).
 
+## Semaine 6 (tableaux de bord et fraude)
+- **[Square Loyalty, rapports](https://squareup.com/help/us/en/article/6467-view-your-square-loyalty-metrics)** : visites fidélité, clients inscrits, récompenses utilisées, dépenses des membres → tuiles du patron (inscrits, visites, récompenses servies, achats saisis) et visites par jour.
+- **[Square, Customer insights](https://squareup.com/help/au/en/article/5418-use-customer-insights)** : clients nouveaux et clients qui reviennent → « taux de retour » (clients venus dans la période qui sont revenus un autre jour).
+- **[Stamp Me, éviter les abus](https://help.stampme.com/en/articles/6204197-how-to-prevent-misuse-with-stamping-and-reward-redemptions)** : chaque tampon relié à un employé, délai entre deux tampons, suivi des récompenses → activité par employé dans les statistiques et alerte « employé très généreux ».
+- **[Clover, réduire la fraude fidélité](https://blog.clover.com/how-to-reduce-loyalty-program-fraud)** et **[Paystone](https://paystone.com/blog/3-types-of-loyalty-fraud-and-how-to-prevent-them)** : fraude interne (employé qui crédite ses proches) et comptes « farmés » puis vidés → alertes « employé très généreux » et « échanges dans plusieurs commerces ».
+- **Document d'étude** (« Fraude ») : plus de 3 gains par jour, gains la nuit, alerte vérifiée par une personne avant toute sanction → alertes à classer « normal » ou « fraude », aucun blocage automatique.
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

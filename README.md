@@ -3,7 +3,15 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 5 (récompenses)
+## État : semaine 6 (tableaux de bord et alertes de fraude)
+
+- Statistiques du patron (7, 30 ou 90 jours) : clients inscrits et nouveaux, taux de retour (clients revenus un autre jour), visites par jour, points donnés, points en attente chez les clients, récompenses servies et les plus demandées, activité par employé. Les gains annulés ne comptent pas ; les jours sont ceux du Maroc
+- Console administrateur `/fr/admin` (en français seulement, usage interne) : chiffres de la plateforme, liste des commerces avec leur activité, création d'un commerce prêt à l'emploi (règles, boutique, patron et son PIN), changement de formule, suspension (ferme tout de suite les caisses ouvertes), journal des actions
+- Compte administrateur créé en ligne de commande : `ADMIN_MOT_DE_PASSE='12 caractères minimum' npm run admin:creer -- abdo "Abdo"`. 5 erreurs de mot de passe : 15 minutes de blocage
+- Alertes de fraude calculées par la tâche de nuit (et à la demande dans la console) : plus de 3 gains le même jour sur une carte, gain entre 0 h et 5 h, employé qui donne 3 fois plus de points que ses collègues sur 7 jours, client qui échange dans 3 commerces ou plus en 24 h. L'administrateur classe chaque alerte « normal » ou « fraude » ; rien n'est bloqué automatiquement
+- API : `GET /api/statistiques`, `POST /api/admin/connexion`, `GET /api/admin/tableau`, `GET/POST /api/admin/commerces`, `PATCH /api/admin/commerces/{id}`, `GET/POST /api/admin/alertes`, `POST /api/admin/alertes/{id}`, `GET /api/admin/journal`
+
+## Semaine 5 (récompenses)
 
 - Le client appuie sur « Utiliser » : un QR d'échange s'affiche, valable 5 minutes et utilisable une seule fois. Rien n'est retiré tant que le serveur ne l'a pas scanné
 - La caisse reconnaît toute seule le QR scanné : carte (gagner des points) ou récompense (« Servir : Café offert » en grand, points retirés)
@@ -106,7 +114,7 @@ Démo uniquement : PIN patron 1234, PIN serveur 5678.
 
 ```
 drizzle/                 migrations SQL (0001_registre.sql = protections du registre)
-scripts/                 migrer.mts, demo.mts
+scripts/                 migrer.mts, demo.mts, taches-nuit.mts, admin.mts
 src/db/schema.ts         les 11 tables
 src/lib/                 calcul des points, PIN, numéro marocain
 src/app/[lang]/          pages en français et en arabe
@@ -117,5 +125,4 @@ tests/                   tests du registre et de la logique
 ## Prochaines étapes (plan du document d'étude)
 
 - Semaine 4 : reste du bloc « points » (mode hors connexion de la caisse, à finir avec les tests en 3G)
-- Semaine 6 : tableaux de bord et alertes de fraude
 - Semaines 7-8 : tests sur Android bon marché en 3G, textes en darija, essai dans un vrai café

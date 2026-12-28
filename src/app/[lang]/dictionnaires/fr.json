@@ -203,5 +203,26 @@
     "desactiver": "Désactiver",
     "enregistrer": "Enregistrer",
     "conseil": "Repère de l'étude : 120 points pour un café (environ 2,5 % des ventes)."
+  },
+  "stats": {
+    "titre": "Statistiques",
+    "periode": "{n} jours",
+    "inscrits": "Clients inscrits",
+    "nouveaux": "Nouveaux",
+    "actifs": "Clients venus",
+    "tauxRetour": "Taux de retour",
+    "tauxRetourAide": "{revenus} sur {actifs} sont revenus un autre jour",
+    "visites": "Visites",
+    "pointsDonnes": "Points donnés",
+    "enCirculation": "Points en attente chez les clients",
+    "recompensesServies": "Récompenses servies",
+    "chiffre": "Achats saisis",
+    "visitesParJour": "Visites par jour",
+    "employes": "Par employé",
+    "gains": "{n} passages",
+    "recompensesPopulaires": "Récompenses les plus servies",
+    "aucuneRecompense": "Aucune récompense servie sur la période.",
+    "chargement": "Chargement…",
+    "dh": "{n} DH"
   }
 }

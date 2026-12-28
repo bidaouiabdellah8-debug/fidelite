@@ -36,6 +36,13 @@
       "when": 1798374843441,
       "tag": "0004_qr_fixe",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798375406485,
+      "tag": "0005_admin_alertes",
+      "breakpoints": true
     }
   ]
 }
