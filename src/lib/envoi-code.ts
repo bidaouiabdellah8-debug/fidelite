@@ -10,8 +10,8 @@ export interface EnvoyeurCode {
 }
 
 const MESSAGES = {
-  fr: (code: string) => `Votre code Fidélité : ${code}. Il expire dans 10 minutes. Ne le donnez à personne.`,
-  ar: (code: string) => `رمز وفاء ديالك: ${code}. صالح لمدة 10 دقائق. ما تعطيه لحتى واحد.`,
+  fr: (code: string) => `Votre code Welfa : ${code}. Il expire dans 10 minutes. Ne le donnez à personne.`,
+  ar: (code: string) => `رمز ولفة ديالك: ${code}. صالح لمدة 10 دقائق. ما تعطيه لحتى واحد.`,
 };
 
 export const envoyeurConsole: EnvoyeurCode = {

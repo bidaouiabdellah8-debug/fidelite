@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { dictionnaire, langueCourante } from "./dictionnaires";
+import { Logo } from "./logo";
 
 export default async function Accueil() {
   const [d, lang] = await Promise.all([dictionnaire(), langueCourante()]);
@@ -11,7 +12,7 @@ export default async function Accueil() {
   return (
     <main className="mx-auto w-full max-w-md flex-1 p-5">
       <header className="mb-6 flex items-center justify-between">
-        <span className="text-2xl font-bold text-teal-700">{d.app.nom}</span>
+        <Logo lang={lang} className="h-10 w-auto" />
         <Link href={`/${d.langue.code}`} className="rounded-full border border-stone-300 px-3 py-1 text-sm">
           {d.langue.changer}
         </Link>

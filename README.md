@@ -1,4 +1,4 @@
-# Fidélité : programme de points pour cafés et commerces de quartier (Maroc)
+# Welfa (ولفة) : programme de points pour cafés et commerces de quartier (Maroc)
 
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
