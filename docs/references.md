@@ -55,6 +55,11 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **Stamp Me** (bons à usage unique) → chaque QR signé ne rapporte qu'une fois, même envoyé plus tard avec une autre clé.
 - **[CNDP, loi 09-08](https://www.cndp.ma/)** : informer la personne (responsable, finalité, durée, droits d'accès, de rectification et d'opposition, numéro de déclaration) → page `/fr/conditions`, liée depuis l'inscription.
 
+## Semaine 9 (finitions)
+- **CNDP, loi 09-08** : droit d'accès, de rectification et d'opposition → téléchargement des données et suppression du compte depuis l'espace client, tracés dans `journal`.
+- **Square Loyalty** et **Stamp Me** : affiche ou présentoir de comptoir avec le QR d'inscription → affiche imprimable générée pour chaque commerce.
+- **Chrome DevTools, profil « 3G lente »** (400 ms de latence, environ 400 kbit/s) et ralentissement du processeur × 4 pour imiter un Android bon marché → mesure des pages client, inscription et caisse.
+
 ## Carte dans Apple Wallet sans abonnement (décembre 2026)
 - **[Apple, créer une carte dans Cartes](https://support.apple.com/fr-fr/127821)** (iOS 27) : l'iPhone crée une carte à partir d'une capture d'écran d'un QR (iPhone 15 Pro ou plus récent, Apple Intelligence) ou à la main ; les codes qui changent ne conviennent pas → page `/fr/moi/apple/{id}` avec le code fixe.
 - **[Six Colors](https://sixcolors.com/post/2026/08/add-your-own-stuff-to-apple-wallet/)** : à la main, « Add Code » scanne le code avec l'appareil photo, sans Apple Intelligence → explication pour les autres iPhone.

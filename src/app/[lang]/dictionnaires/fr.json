@@ -79,7 +79,8 @@
     "connecte": "{nom} · {role}",
     "patron": "Patron",
     "serveur": "Serveur",
-    "deconnexion": "Fin de service (se déconnecter)"
+    "deconnexion": "Fin de service (se déconnecter)",
+    "affiche": "Imprimer l'affiche du comptoir (QR d'inscription)"
   },
   "erreurs": {
     "telephone_invalide": "Numéro marocain invalide.",
@@ -249,5 +250,13 @@
     "aucuneRecompense": "Aucune récompense servie sur la période.",
     "chargement": "Chargement…",
     "dh": "{n} DH"
+  },
+  "donnees": {
+    "titre": "Mes données",
+    "telecharger": "Télécharger mes données",
+    "supprimer": "Supprimer mon compte",
+    "confirmer": "Votre compte et vos points dans tous les commerces seront supprimés. Cette action est définitive.",
+    "oui": "Oui, supprimer",
+    "non": "Annuler"
   }
 }

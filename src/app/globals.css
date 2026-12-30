@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-latin), var(--font-arabe), system-ui, sans-serif;
+  --font-sans: system-ui, Roboto, "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif;
 }
 
 html[dir="rtl"] body {
-  font-family: var(--font-arabe), var(--font-latin), system-ui, sans-serif;
+  font-family: "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, Tahoma, sans-serif;
 }

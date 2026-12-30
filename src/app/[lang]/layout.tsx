@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Noto_Sans, Noto_Sans_Arabic } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { LANGUES, direction, estLangue } from "./dictionnaires";
 
-const latin = Noto_Sans({ subsets: ["latin"], variable: "--font-latin" });
-const arabe = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabe" });
+// Semaine 9 (tests en 3G) : aucune police téléchargée. Android a déjà Roboto et une
+// police arabe (Noto) : environ 160 Ko gagnés par page en français comme en arabe.
 
 export const metadata: Metadata = {
   title: "Welfa",
@@ -23,7 +22,7 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]"
   const { lang } = await params;
   if (!estLangue(lang)) notFound();
   return (
-    <html lang={lang} dir={direction(lang)} className={`${latin.variable} ${arabe.variable} h-full antialiased`}>
+    <html lang={lang} dir={direction(lang)} className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-stone-50 text-stone-900">{children}</body>
     </html>
   );

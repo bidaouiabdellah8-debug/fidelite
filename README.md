@@ -3,7 +3,14 @@
 Le client gagne des points à chaque achat et les échange contre des produits offerts choisis par le commerçant.
 Le plan complet est dans le document d'étude « Système de fidélité à points » (5 décembre 2026).
 
-## État : semaine 8 (caisse hors connexion, conditions d'utilisation)
+## État : semaine 9 (finitions avant l'essai en café)
+
+- « Mes données » dans l'espace client : télécharger toutes ses données (fichier JSON) et supprimer son compte (loi 09-08). La suppression rend le compte anonyme : numéro, prénom, accords et codes de carte effacés, sessions fermées ; le registre des points reste, sans rien qui permette de retrouver la personne. Elle peut se réinscrire avec le même numéro
+- Affiche du comptoir à imprimer (`/fr/commercant/affiche`, patron) : nom du commerce, QR d'inscription, textes en français et en arabe
+- Tests en 3G lente (400 ms, 400 kbit/s) avec un processeur 4 fois plus lent : aucune police n'est plus téléchargée (Android a Roboto et une police arabe), pages de 356 à 156 Ko, chargement complet de 8,1 s à 4,1 s, premier affichage vers 1,4 s
+- API : `GET /api/moi/donnees`, `POST /api/moi/supprimer`
+
+## Semaine 8 (caisse hors connexion, conditions d'utilisation)
 
 - Caisse hors connexion : si le réseau tombe au moment de « Donner les points », l'opération est gardée sur le téléphone (écran « Gardé hors connexion ») et envoyée dès le retour du réseau, toutes les 30 secondes ou avec « Envoyer maintenant ». Le QR est vérifié à l'heure du scan ; au-delà de 12 heures, l'opération est refusée
 - Les opérations refusées au retour du réseau (QR déjà servi, plafond…) s'affichent en rouge sur la caisse
