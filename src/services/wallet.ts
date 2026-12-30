@@ -9,13 +9,15 @@
  * position à celle des boutiques (`merchantLocations`).
  */
 import { createHash } from "node:crypto";
-import { and, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import * as s from "@/db/schema";
 import {
   type CarteWallet, type ClientWallet, type CommerceWallet, type ConfigWallet,
   classeFidelite, idObjet, lienAjout, objetFidelite,
 } from "@/lib/google-wallet";
+import { carreauxColores } from "@/lib/zellige";
+import { apparenceDuCommerce, cheminLogo } from "./apparence";
 import { offresVisibles } from "./offres";
 import { ErreurPoints, qrFixeDeLaCarte } from "./points";
 
@@ -28,17 +30,25 @@ export async function commerceWallet(db: Db, commercantId: string): Promise<Comm
   const boutiques = await db.select({ latitude: s.boutiques.latitude, longitude: s.boutiques.longitude }).from(s.boutiques)
     .where(and(eq(s.boutiques.commercantId, commercantId), eq(s.boutiques.active, true), isNotNull(s.boutiques.latitude), isNotNull(s.boutiques.longitude)))
     .orderBy(s.boutiques.creeLe);
-  return { id: c.id, nom: c.nom, positions: boutiques.map((b) => ({ latitude: b.latitude!, longitude: b.longitude! })) };
+  return {
+    id: c.id, nom: c.nom, couleur: apparenceDuCommerce(c).couleur, cheminLogo: c.logoVersion && cheminLogo(c.id, c.logoVersion),
+    positions: boutiques.map((b) => ({ latitude: b.latitude!, longitude: b.longitude! })),
+  };
 }
 
 async function carteWallet(db: Db, carteId: string, maintenant: Date): Promise<CarteWallet | null> {
-  const [l] = await db.select({ carte: s.cartes, client: s.clients }).from(s.cartes)
+  const [l] = await db.select({ carte: s.cartes, client: s.clients, commerce: s.commercants }).from(s.cartes)
+    .innerJoin(s.commercants, eq(s.commercants.id, s.cartes.commercantId))
     .innerJoin(s.clients, eq(s.clients.id, s.cartes.clientId)).where(eq(s.cartes.id, carteId));
   if (!l?.carte.qrFixe) return null;
   const offres = await offresVisibles(db, l.carte, maintenant);
+  const catalogue = await db.select({ prixPoints: s.recompenses.prixPoints }).from(s.recompenses)
+    .where(and(eq(s.recompenses.commercantId, l.commerce.id), eq(s.recompenses.actif, true))).orderBy(asc(s.recompenses.prixPoints));
+  const prochaine = catalogue.find((r) => r.prixPoints > l.carte.solde) ?? null;
   return {
     id: l.carte.id, commercantId: l.carte.commercantId, solde: l.carte.solde, qrFixe: l.carte.qrFixe,
     prenom: l.client.prenom, telephone: l.client.telephone,
+    zellige: { couleur: apparenceDuCommerce(l.commerce).couleur, colores: carreauxColores(l.carte.solde, prochaine, catalogue.length) },
     offres: offres.map((o) => ({ id: o.id, titre: o.titre, details: o.details })),
   };
 }

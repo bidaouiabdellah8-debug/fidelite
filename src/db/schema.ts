@@ -21,6 +21,7 @@ import {
   bigserial,
   boolean,
   check,
+  customType,
   doublePrecision,
   index,
   inet,
@@ -36,6 +37,8 @@ import {
   varchar,
   date,
 } from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer }>({ dataType: () => "bytea" });
 
 // ---------- Énumérations ----------
 
@@ -114,7 +117,21 @@ export const commercants = pgTable("commercants", {
   formule: formuleEnum().notNull().default("decouverte"),
   statut: statutCommercantEnum().notNull().default("essai"),
   telephoneContact: varchar({ length: 16 }),
+  /** Couleur de la carte, parmi celles de src/lib/zellige.ts. */
+  couleur: varchar({ length: 20 }).notNull().default("emeraude"),
+  /** Empreinte du logo (voir `logos_commerces`) ; vide : la carte montre les initiales. */
+  logoVersion: varchar({ length: 16 }),
   creeLe: horodatage(),
+});
+
+/** Logo d'un commerce, à part pour ne pas charger l'image avec chaque lecture du commerce. */
+export const logosCommerces = pgTable("logos_commerces", {
+  commercantId: uuid().primaryKey().references(() => commercants.id, { onDelete: "cascade" }),
+  /** PNG 660 × 660 (Google Wallet). */
+  image: bytea().notNull(),
+  /** PNG 144 × 144 (application). */
+  vignette: bytea().notNull(),
+  modifieLe: timestamp({ withTimezone: true }).notNull(),
 });
 
 /** Une adresse d'un commerçant (plusieurs boutiques possibles). */

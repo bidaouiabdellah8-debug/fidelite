@@ -18,6 +18,14 @@ Le plan complet est dans le document d'étude « Système de fidélité à point
 - L'échange d'une récompense exige toujours le réseau (le serveur doit vérifier le solde)
 - Page `/fr/conditions` : brouillon des conditions d'utilisation et de la protection des données (loi 09-08), liée depuis le formulaire d'inscription. À faire relire ; les champs entre crochets sont à remplir (société, numéro CNDP, durée de conservation)
 
+## Carte de base « Zellige » (une seule carte pour tous les commerces)
+
+- Même dessin partout : 12 carreaux de zellige se colorent jusqu'à la prochaine récompense. Le douzième ne se colore que lorsque la récompense est vraiment atteinte
+- Chaque commerce met son logo et choisit une couleur parmi 8 (texte blanc lisible sur toutes), avec un aperçu, dans l'espace commerçant (patron seulement). Sans logo, la carte montre les initiales
+- Le navigateur réduit l'image (660 px pour Google Wallet, 144 px pour l'application) ; le serveur n'accepte que des PNG de cette taille. Le logo est gardé dans la base (`logos_commerces`), donc sauvegardé avec elle
+- Le logo et la couleur sont aussi sur la page d'inscription et dans Google Wallet, avec l'image des carreaux mise à jour quand le solde change
+- API : `GET/PUT /api/commerce/apparence`, `GET /api/logos/{commerce}`, `GET /api/zellige/{couleur}/{0 à 12}`
+
 ## Carte dans Apple Wallet (iPhone, sans abonnement Apple)
 
 - Sur iPhone, chaque carte de « Mes cartes » a un bouton « Mettre dans Apple Wallet ». La page montre le nom du commerce et le code fixe (gain de points seulement) ; le client en fait une capture d'écran et l'iPhone crée la carte lui-même (iOS 27)

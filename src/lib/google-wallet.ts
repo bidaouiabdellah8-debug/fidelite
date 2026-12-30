@@ -15,6 +15,7 @@
  * simplement masquée.
  */
 import { createSign } from "node:crypto";
+import { COULEURS, COULEUR_PAR_DEFAUT, type Couleur } from "./zellige.ts";
 
 export type ConfigWallet = {
   issuerId: string; email: string; clePrivee: string; urlAppli: string;
@@ -51,9 +52,15 @@ export function signerJwt(charge: Record<string, unknown>, clePrivee: string): s
 export const idClasse = (c: ConfigWallet, commercantId: string) => `${c.issuerId}.commerce-${commercantId}`;
 export const idObjet = (c: ConfigWallet, carteId: string) => `${c.issuerId}.carte-${carteId}`;
 
-export type CommerceWallet = { id: string; nom: string; positions: { latitude: number; longitude: number }[] };
+export type CommerceWallet = {
+  id: string; nom: string; positions: { latitude: number; longitude: number }[];
+  /** Couleur choisie par le commerce, et chemin de son logo sur notre serveur (sinon : logo Welfa). */
+  couleur?: Couleur; cheminLogo?: string | null;
+};
 export type CarteWallet = {
   id: string; commercantId: string; solde: number; qrFixe: string; prenom: string | null; telephone: string;
+  /** Image des carreaux ; absente pour l'essai sans serveur, car Google doit pouvoir la télécharger. */
+  zellige?: { couleur: Couleur; colores: number };
   offres: { id: string; titre: string; details: string | null }[];
 };
 
@@ -64,10 +71,10 @@ export function classeFidelite(c: ConfigWallet, commerce: CommerceWallet) {
     issuerName: commerce.nom.slice(0, 40),
     programName: "Carte de fidélité",
     programLogo: {
-      sourceUri: { uri: c.urlLogo ?? `${c.urlAppli}/logo-wallet.png` },
+      sourceUri: { uri: commerce.cheminLogo ? `${c.urlAppli}${commerce.cheminLogo}` : c.urlLogo ?? `${c.urlAppli}/logo-wallet.png` },
       contentDescription: { defaultValue: { language: "fr", value: commerce.nom } },
     },
-    hexBackgroundColor: "#0f766e",
+    hexBackgroundColor: COULEURS[commerce.couleur ?? COULEUR_PAR_DEFAUT].fond,
     reviewStatus: "UNDER_REVIEW",
     countryCode: "MA",
     localizedIssuerName: { defaultValue: { language: "fr", value: commerce.nom.slice(0, 40) } },
@@ -87,6 +94,9 @@ export function objetFidelite(c: ConfigWallet, carte: CarteWallet) {
     loyaltyPoints: { label: "Points", balance: { int: carte.solde } },
     // Le code fixe « W1… » : la caisse l'accepte pour gagner des points, jamais pour échanger.
     barcode: { type: "QR_CODE", value: carte.qrFixe, alternateText: "Montrez ce code à la caisse" },
+    ...(carte.zellige && {
+      heroImage: { sourceUri: { uri: `${c.urlAppli}/api/zellige/${carte.zellige.couleur}/${carte.zellige.colores}` } },
+    }),
     linksModuleData: { uris: [{ uri: `${c.urlAppli}/fr/moi`, description: "Mes récompenses", id: "mes-cartes" }] },
     messages: carte.offres.slice(0, 5).map((o) => ({
       id: `offre-${o.id}`, header: o.titre.slice(0, 60), body: (o.details ?? o.titre).slice(0, 280), messageType: "TEXT",

@@ -127,7 +127,9 @@
     "autre_commerce": "Cette récompense est d'un autre commerce.",
     "recompense_invalide": "Vérifiez le nom et le prix (nombre entier de points).",
     "qr_deja_utilise": "Ce QR a déjà servi. Le client doit rouvrir son QR.",
-    "hors_connexion_trop_ancien": "Opération faite hors connexion il y a plus de 12 heures : refusée."
+    "hors_connexion_trop_ancien": "Opération faite hors connexion il y a plus de 12 heures : refusée.",
+    "couleur_invalide": "Cette couleur n'existe pas.",
+    "logo_invalide": "Cette image ne peut pas être utilisée. Essayez une autre image (PNG ou JPG)."
   },
   "qr": {
     "titre": "Mon QR",
@@ -258,5 +260,27 @@
     "confirmer": "Votre compte et vos points dans tous les commerces seront supprimés. Cette action est définitive.",
     "oui": "Oui, supprimer",
     "non": "Annuler"
+  },
+  "apparence": {
+    "titre": "Votre carte de fidélité",
+    "pourquoi": "C'est la carte que voient vos clients. Le dessin est le même pour tous les commerces : mettez votre logo et choisissez votre couleur.",
+    "exemple": "Exemple avec 86 points",
+    "choisir": "Ajouter mon logo",
+    "changer": "Changer le logo",
+    "retirer": "Retirer le logo",
+    "taille": "Taille du logo dans le rond",
+    "couleur": "Couleur de la carte",
+    "couleurs": {
+      "emeraude": "Émeraude",
+      "ocean": "Océan",
+      "nuit": "Bleu nuit",
+      "prune": "Prune",
+      "bordeaux": "Bordeaux",
+      "terre": "Terre cuite",
+      "cafe": "Café",
+      "noir": "Noir"
+    },
+    "enregistrer": "Enregistrer ma carte",
+    "enregistre": "Carte enregistrée ✓"
   }
 }
