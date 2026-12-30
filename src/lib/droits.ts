@@ -14,6 +14,7 @@ export const ACTIONS = {
   gererEmployes: ["patron"],
   envoyerMessages: ["patron"],
   gererOffres: ["patron"],
+  gererApparence: ["patron"],
   gererAbonnement: ["patron"],
 } as const satisfies Record<string, readonly Role[]>;
 

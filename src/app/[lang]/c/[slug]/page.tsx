@@ -7,6 +7,9 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { and, asc, eq } from "drizzle-orm";
 import { db, schema as s } from "@/db";
+import { COULEURS } from "@/lib/zellige";
+import { apparenceDuCommerce } from "@/services/apparence";
+import { LogoCommerce } from "../../carte-zellige";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../../dictionnaires";
 import { Inscription } from "./inscription";
 
@@ -20,18 +23,22 @@ async function Commerce({ params, d, lang }: { params: Promise<{ slug: string }>
       .where(and(eq(s.recompenses.commercantId, commerce.id), eq(s.recompenses.actif, true)))
       .orderBy(asc(s.recompenses.prixPoints)),
   ]);
+  const apparence = apparenceDuCommerce(commerce);
   return (
     <>
       <p className="text-sm text-stone-500">{[commerce.quartier, commerce.ville].filter(Boolean).join(", ")}</p>
       <h1 className="mb-4 text-2xl font-bold">{commerce.nom}</h1>
       {regles && (
-        <div className="mb-6 rounded-2xl bg-teal-700 p-4 text-white">
-          <p className="font-semibold">{t(d.commerce.inscription, { bonus: regles.bonusBienvenue })}</p>
-          <p className="text-sm opacity-90">
-            {regles.mode === "visite"
-              ? t(d.commerce.regleVisite, { points: regles.pointsParVisite })
-              : t(d.commerce.regle, { taux: Number(regles.pointsParDirham) })}
-          </p>
+        <div className="mb-6 flex items-center gap-3 rounded-2xl p-4 text-white" style={{ backgroundColor: COULEURS[apparence.couleur].fond }}>
+          <LogoCommerce nom={commerce.nom} {...apparence} />
+          <div>
+            <p className="font-semibold">{t(d.commerce.inscription, { bonus: regles.bonusBienvenue })}</p>
+            <p className="text-sm opacity-90">
+              {regles.mode === "visite"
+                ? t(d.commerce.regleVisite, { points: regles.pointsParVisite })
+                : t(d.commerce.regle, { taux: Number(regles.pointsParDirham) })}
+            </p>
+          </div>
         </div>
       )}
       <h2 className="mb-2 font-semibold">{d.commerce.catalogue}</h2>

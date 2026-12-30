@@ -64,6 +64,10 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **[Apple, créer une carte dans Cartes](https://support.apple.com/fr-fr/127821)** (iOS 27) : l'iPhone crée une carte à partir d'une capture d'écran d'un QR (iPhone 15 Pro ou plus récent, Apple Intelligence) ou à la main ; les codes qui changent ne conviennent pas → page `/fr/moi/apple/{id}` avec le code fixe.
 - **[Six Colors](https://sixcolors.com/post/2026/08/add-your-own-stuff-to-apple-wallet/)** : à la main, « Add Code » scanne le code avec l'appareil photo, sans Apple Intelligence → explication pour les autres iPhone.
 
+## Carte de base « Zellige » (décembre 2026)
+- **[Google Wallet, règles de marque](https://developers.google.com/wallet/retail/loyalty-cards/resources/brand-guidelines)** : logo carré d'au moins 660 px, affiché dans un rond, avec une marge de 15 % ; image principale conseillée de 1032 × 812 px, sans texte → logo préparé en 660 px sur fond blanc, image `/api/zellige/…`.
+- **[Google Wallet, LoyaltyObject](https://developers.google.com/wallet/reference/rest/v1/loyaltyobject)** : `heroImage` propre à chaque carte → les carreaux suivent le solde du client.
+
 ## Ce qui n'est pas repris (et pourquoi)
 - **[WalletWallet](https://www.walletwallet.dev/terms/)** (cartes Apple signées par un tiers) : l'offre gratuite est réservée à un usage personnel et non commercial (article 5.2) ; pour un commerce, il faut l'essai de 7 jours ou la formule à 39 $ par mois, plus chère que le compte Apple Developer (99 $ par an).
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).

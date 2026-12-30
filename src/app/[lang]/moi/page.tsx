@@ -7,6 +7,7 @@ import { configWallet } from "@/lib/google-wallet";
 import { sessionClient } from "@/lib/http";
 import { cartesDuClient } from "@/services/cartes";
 import { BoutonDeconnexion } from "../../deconnexion";
+import { CarteZellige } from "../carte-zellige";
 import { AccordOffres } from "./accord-offres";
 import { BoutonEchange } from "./echange";
 import { MesDonnees } from "./mes-donnees";
@@ -30,55 +31,47 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
       {cartes.length === 0 && <p>{d.moi.aucune}</p>}
       <ul className="space-y-3">
         {cartes.map((c) => (
-          <li key={c.carteId} className="rounded-2xl bg-teal-700 p-5 text-white shadow">
-            <p className="text-sm opacity-80">{c.commerce.ville}</p>
-            <p className="text-lg font-semibold">{c.commerce.nom}</p>
-            <p className="my-2 text-3xl font-bold">{t(d.moi.solde, { n: c.solde })}</p>
-            {c.disponibles.length > 0 && (
-              <ul className="mt-2 space-y-2">
-                {c.disponibles.map((r) => (
-                  <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm">
-                    <span>{nom(r)} · {t(d.commerce.points, { n: r.prixPoints })}</span>
-                    <BoutonEchange recompenseId={r.id} nom={nom(r)} d={{ echange: d.echange, erreurs: d.erreurs }} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {c.prochaine && (
-              <>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/30">
-                  <div className="h-full bg-white" style={{ width: `${Math.min(100, (c.solde / c.prochaine.prixPoints) * 100)}%` }} />
+          <li key={c.carteId}>
+            <CarteZellige commerce={c.commerce} solde={c.solde} unite={t(d.moi.solde, { n: "" }).trim()} colores={c.carreaux} droiteAGauche={lang === "ar"}>
+              {c.prochaine && <p className="font-medium">{t(d.moi.manque, { n: c.prochaine.manque, nom: nom(c.prochaine) })}</p>}
+              {c.disponibles.length > 0 && (
+                <ul className="mt-2 space-y-2">
+                  {c.disponibles.map((r) => (
+                    <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm">
+                      <span>{nom(r)} · {t(d.commerce.points, { n: r.prixPoints })}</span>
+                      <BoutonEchange recompenseId={r.id} nom={nom(r)} d={{ echange: d.echange, erreurs: d.erreurs }} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {c.offres.map((o) => (
+                <div key={o.id} className="mt-3 rounded-xl bg-amber-300 p-3 text-stone-900">
+                  <p className="font-semibold">{lang === "ar" && o.titreAr ? o.titreAr : o.titre}</p>
+                  {(o.details || o.detailsAr) && <p className="text-sm">{lang === "ar" && o.detailsAr ? o.detailsAr : o.details}</p>}
+                  <p className="mt-1 text-xs">
+                    {t(d.offres.jusquau, { date: o.finLe.toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-MA", { day: "numeric", month: "long", timeZone: "Africa/Casablanca" }) })}
+                  </p>
                 </div>
-                <p className="mt-1 text-sm">{t(d.moi.manque, { n: c.prochaine.manque, nom: nom(c.prochaine) })}</p>
-              </>
-            )}
-            {c.offres.map((o) => (
-              <div key={o.id} className="mt-3 rounded-xl bg-amber-300 p-3 text-stone-900">
-                <p className="font-semibold">{lang === "ar" && o.titreAr ? o.titreAr : o.titre}</p>
-                {(o.details || o.detailsAr) && <p className="text-sm">{lang === "ar" && o.detailsAr ? o.detailsAr : o.details}</p>}
-                <p className="mt-1 text-xs">
-                  {t(d.offres.jusquau, { date: o.finLe.toLocaleDateString(lang === "ar" ? "ar-MA" : "fr-MA", { day: "numeric", month: "long", timeZone: "Africa/Casablanca" }) })}
-                </p>
-              </div>
-            ))}
-            <AccordOffres carteId={c.carteId} accord={c.accordOffres} textes={{ accepter: d.offres.accepter, refuser: d.offres.refuser }} />
-            {iphone && (
-              <div className="mt-3">
-                {/* Lien simple : pas de préchargement, le code fixe n'est créé qu'à l'ouverture. */}
-                <a href={`/${lang}/moi/apple/${c.carteId}`} className="block rounded-full bg-black px-4 py-3 text-center font-medium text-white">
-                  {d.apple.bouton}
-                </a>
-              </div>
-            )}
-            {wallet && !iphone && (
-              <div className="mt-3">
-                {/* Lien simple (pas de JavaScript) : le serveur redirige vers Google. */}
-                <a href={`/api/moi/cartes/${c.carteId}/wallet`} className="block rounded-full bg-black px-4 py-3 text-center font-medium text-white">
-                  {d.moi.ajouterWallet}
-                </a>
-                <p className="mt-1 text-xs opacity-80">{d.moi.walletAide}</p>
-              </div>
-            )}
+              ))}
+              <AccordOffres carteId={c.carteId} accord={c.accordOffres} textes={{ accepter: d.offres.accepter, refuser: d.offres.refuser }} />
+              {iphone && (
+                <div className="mt-3">
+                  {/* Lien simple : pas de préchargement, le code fixe n'est créé qu'à l'ouverture. */}
+                  <a href={`/${lang}/moi/apple/${c.carteId}`} className="block rounded-full bg-black px-4 py-3 text-center font-medium text-white">
+                    {d.apple.bouton}
+                  </a>
+                </div>
+              )}
+              {wallet && !iphone && (
+                <div className="mt-3">
+                  {/* Lien simple (pas de JavaScript) : le serveur redirige vers Google. */}
+                  <a href={`/api/moi/cartes/${c.carteId}/wallet`} className="block rounded-full bg-black px-4 py-3 text-center font-medium text-white">
+                    {d.moi.ajouterWallet}
+                  </a>
+                  <p className="mt-1 text-xs opacity-80">{d.moi.walletAide}</p>
+                </div>
+              )}
+            </CarteZellige>
           </li>
         ))}
       </ul>

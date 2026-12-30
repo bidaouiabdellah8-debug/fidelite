@@ -1,6 +1,8 @@
 import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/db";
 import * as s from "@/db/schema";
+import { carreauxColores } from "@/lib/zellige";
+import { apparenceDuCommerce } from "./apparence";
 import { offresVisibles } from "./offres";
 import { qrFixeDeLaCarte } from "./points";
 
@@ -19,7 +21,8 @@ export async function cartesDuClient(db: Db, clientId: string, maintenant: Date 
     const offres = await offresVisibles(db, carte, maintenant);
     return {
       carteId: carte.id, solde: carte.solde, accordOffres: carte.accordOffres, offres,
-      commerce: { nom: commerce.nom, slug: commerce.slug, ville: commerce.ville },
+      commerce: { nom: commerce.nom, slug: commerce.slug, ville: commerce.ville, ...apparenceDuCommerce(commerce) },
+      carreaux: carreauxColores(carte.solde, prochaine, disponibles.length),
       disponibles: disponibles.map((r) => ({ id: r.id, nom: r.nom, nomAr: r.nomAr, prixPoints: r.prixPoints })),
       prochaine: prochaine && { nom: prochaine.nom, nomAr: prochaine.nomAr, prixPoints: prochaine.prixPoints, manque: prochaine.prixPoints - carte.solde },
     };
