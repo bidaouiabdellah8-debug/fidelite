@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "@/db";
 import * as s from "@/db/schema";
 import { offresVisibles } from "./offres";
+import { qrFixeDeLaCarte } from "./points";
 
 /** Les cartes d'un client, avec la prochaine récompense (« encore 24 points pour un café offert »). */
 export async function cartesDuClient(db: Db, clientId: string, maintenant: Date = new Date()) {
@@ -23,4 +24,13 @@ export async function cartesDuClient(db: Db, clientId: string, maintenant: Date 
       prochaine: prochaine && { nom: prochaine.nom, nomAr: prochaine.nomAr, prixPoints: prochaine.prixPoints, manque: prochaine.prixPoints - carte.solde },
     };
   }));
+}
+
+/** Nom du commerce et code fixe d'une carte du client, pour Apple Wallet. `null` si la carte n'est pas à lui. */
+export async function carteAppleWallet(db: Db, p: { clientId: string; carteId: string }) {
+  if (!/^[0-9a-f-]{36}$/.test(p.carteId)) return null;
+  const [l] = await db.select({ commerce: s.commercants.nom }).from(s.cartes)
+    .innerJoin(s.commercants, eq(s.cartes.commercantId, s.commercants.id))
+    .where(and(eq(s.cartes.id, p.carteId), eq(s.cartes.clientId, p.clientId)));
+  return l ? { commerce: l.commerce, qrFixe: await qrFixeDeLaCarte(db, p) } : null;
 }

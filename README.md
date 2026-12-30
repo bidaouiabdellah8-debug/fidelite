@@ -11,6 +11,12 @@ Le plan complet est dans le document d'étude « Système de fidélité à point
 - L'échange d'une récompense exige toujours le réseau (le serveur doit vérifier le solde)
 - Page `/fr/conditions` : brouillon des conditions d'utilisation et de la protection des données (loi 09-08), liée depuis le formulaire d'inscription. À faire relire ; les champs entre crochets sont à remplir (société, numéro CNDP, durée de conservation)
 
+## Carte dans Apple Wallet (iPhone, sans abonnement Apple)
+
+- Sur iPhone, chaque carte de « Mes cartes » a un bouton « Mettre dans Apple Wallet ». La page montre le nom du commerce et le code fixe (gain de points seulement) ; le client en fait une capture d'écran et l'iPhone crée la carte lui-même (iOS 27)
+- Automatique à partir de l'iPhone 15 Pro avec Apple Intelligence ; sur les autres iPhone avec iOS 27, création à la main en scannant le code affiché sur un deuxième écran
+- Les points et les offres ne se mettent pas à jour dans cette carte : ils restent dans « Mes cartes ». Aucune donnée ne part vers un service extérieur
+
 ## Semaine 7 (carte Google Wallet, Android)
 
 - Bouton « Ajouter à Google Wallet » sur chaque carte de « Mes cartes ». Il n'apparaît que si Google Wallet est configuré sur le serveur
@@ -143,4 +149,5 @@ tests/                   tests du registre et de la logique
 
 ## Prochaines étapes (plan du document d'étude)
 
+- Essayer la carte Apple Wallet sur un vrai iPhone avec iOS 27 (capture d'écran, puis lecture du code à la caisse)
 - Essai : tests sur Android bon marché en 3G, relecture des textes arabes en darija par un Marocain, essai dans un vrai café

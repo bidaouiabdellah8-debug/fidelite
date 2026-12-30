@@ -1,4 +1,5 @@
 /** Espace client : mes cartes, soldes, prochaine récompense et accès à mon QR. */
+import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/db";
@@ -16,6 +17,8 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
   const cartes = await cartesDuClient(db(), session.client.id);
   // Le bouton n'apparaît que si Google Wallet est configuré sur le serveur.
   const wallet = configWallet() !== null;
+  // Sur iPhone : la carte se crée dans Apple Wallet à partir du code fixe (iOS 27).
+  const iphone = /iPhone/.test((await headers()).get("user-agent") ?? "");
   const nom = (r: { nom: string; nomAr: string | null }) => (lang === "ar" && r.nomAr ? r.nomAr : r.nom);
   return (
     <>
@@ -58,7 +61,15 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
               </div>
             ))}
             <AccordOffres carteId={c.carteId} accord={c.accordOffres} textes={{ accepter: d.offres.accepter, refuser: d.offres.refuser }} />
-            {wallet && (
+            {iphone && (
+              <div className="mt-3">
+                {/* Lien simple : pas de préchargement, le code fixe n'est créé qu'à l'ouverture. */}
+                <a href={`/${lang}/moi/apple/${c.carteId}`} className="block rounded-full bg-black px-4 py-3 text-center font-medium text-white">
+                  {d.apple.bouton}
+                </a>
+              </div>
+            )}
+            {wallet && !iphone && (
               <div className="mt-3">
                 {/* Lien simple (pas de JavaScript) : le serveur redirige vers Google. */}
                 <a href={`/api/moi/cartes/${c.carteId}/wallet`} className="block rounded-full bg-black px-4 py-3 text-center font-medium text-white">

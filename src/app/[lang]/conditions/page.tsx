@@ -14,7 +14,7 @@ const SECTIONS: [string, string[]][] = [
   ]],
   ["Les données que nous gardons", [
     "Votre numéro de téléphone (pour vous identifier et vous envoyer le code de connexion), votre prénom si vous le donnez, votre langue, et l'historique de vos points dans chaque commerce (date, montant du ticket, points).",
-    "Nous ne recevons jamais votre position. Si vous ajoutez votre carte à Google Wallet, c'est votre téléphone qui peut l'afficher près du commerce, sans nous envoyer votre position.",
+    "Nous ne recevons jamais votre position. Si vous ajoutez votre carte à Google Wallet, c'est votre téléphone qui peut l'afficher près du commerce, sans nous envoyer votre position. Si vous mettez votre carte dans Apple Wallet, c'est votre iPhone qui la crée : nous n'envoyons rien à Apple.",
   ]],
   ["Les offres", [
     "Vous recevez les offres d'un commerce seulement si vous l'avez accepté pour ce commerce. Vous pouvez arrêter à tout moment, gratuitement, depuis votre carte.",
