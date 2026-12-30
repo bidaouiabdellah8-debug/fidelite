@@ -8,7 +8,7 @@ const latin = Noto_Sans({ subsets: ["latin"], variable: "--font-latin" });
 const arabe = Noto_Sans_Arabic({ subsets: ["arabic"], variable: "--font-arabe" });
 
 export const metadata: Metadata = {
-  title: "Fidélité",
+  title: "Welfa",
   description: "Programme de fidélité à points pour cafés et commerces de quartier",
   manifest: "/manifest.webmanifest",
 };
