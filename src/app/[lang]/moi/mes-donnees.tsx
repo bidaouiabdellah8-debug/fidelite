@@ -13,7 +13,6 @@ export function MesDonnees({ textes }: { textes: Textes }) {
     <section className="mt-6 space-y-2 rounded-2xl bg-white p-4 text-sm ring-1 ring-stone-200">
       <h2 className="font-semibold">{textes.titre}</h2>
       {/* Téléchargement d'un fichier, pas une page : un lien simple est voulu. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/api/moi/donnees" download className="block rounded-lg border border-stone-300 px-3 py-2 text-center">{textes.telecharger}</a>
       {!demande ? (
         <button className="w-full rounded-lg border border-red-300 px-3 py-2 text-red-700" onClick={() => setDemande(true)}>{textes.supprimer}</button>

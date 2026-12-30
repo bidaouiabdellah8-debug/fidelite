@@ -60,6 +60,11 @@ Chaque choix du schéma s'appuie sur un système qui marche déjà chez de vrais
 - **Square Loyalty** et **Stamp Me** : affiche ou présentoir de comptoir avec le QR d'inscription → affiche imprimable générée pour chaque commerce.
 - **Chrome DevTools, profil « 3G lente »** (400 ms de latence, environ 400 kbit/s) et ralentissement du processeur × 4 pour imiter un Android bon marché → mesure des pages client, inscription et caisse.
 
+## Carte dans Apple Wallet sans abonnement (décembre 2026)
+- **[Apple, créer une carte dans Cartes](https://support.apple.com/fr-fr/127821)** (iOS 27) : l'iPhone crée une carte à partir d'une capture d'écran d'un QR (iPhone 15 Pro ou plus récent, Apple Intelligence) ou à la main ; les codes qui changent ne conviennent pas → page `/fr/moi/apple/{id}` avec le code fixe.
+- **[Six Colors](https://sixcolors.com/post/2026/08/add-your-own-stuff-to-apple-wallet/)** : à la main, « Add Code » scanne le code avec l'appareil photo, sans Apple Intelligence → explication pour les autres iPhone.
+
 ## Ce qui n'est pas repris (et pourquoi)
+- **[WalletWallet](https://www.walletwallet.dev/terms/)** (cartes Apple signées par un tiers) : l'offre gratuite est réservée à un usage personnel et non commercial (article 5.2) ; pour un commerce, il faut l'essai de 7 jours ou la formule à 39 $ par mois, plus chère que le compte Apple Developer (99 $ par an).
 - **Réserver les points dès la demande d'échange (Square)** : le doc d'étude retire les points seulement au scan du serveur. On garde ce choix : si le client ne se présente pas, rien n'est bloqué. La double dépense est empêchée par la base (solde jamais négatif, test « deux échanges simultanés »).
 - **Matériel NFC (StampPod de Stamp Me)** : coût et logistique trop lourds pour un pilote ; un QR signé suffit.

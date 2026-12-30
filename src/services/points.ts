@@ -5,7 +5,7 @@
  * tout le reste est vérifié ici, dans une transaction avec la carte verrouillée,
  * pour que deux scans simultanés ne contournent pas les plafonds.
  */
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/db";
 import * as s from "@/db/schema";
 import { peut } from "@/lib/droits";
@@ -246,7 +246,10 @@ export async function qrFixeDeLaCarte(db: Db, p: { clientId: string; carteId: st
   if (!carte) throw new ErreurPoints("mouvement_introuvable");
   if (carte.qrFixe && !p.renouveler) return carte.qrFixe;
   const code = nouveauQrFixe();
-  await db.update(s.cartes).set({ qrFixe: code }).where(eq(s.cartes.id, carte.id));
+  // Deux premières demandes en même temps : la seconde ne doit pas remplacer un code déjà affiché et enregistré.
+  const [maj] = await db.update(s.cartes).set({ qrFixe: code })
+    .where(and(eq(s.cartes.id, carte.id), p.renouveler ? undefined : isNull(s.cartes.qrFixe))).returning({ id: s.cartes.id });
+  if (!maj) return qrFixeDeLaCarte(db, p);
   await db.insert(s.journal).values({ acteur: `client:${p.clientId}`, action: p.renouveler ? "qr_fixe.renouvele" : "qr_fixe.cree", cible: `carte:${carte.id}` });
   return code;
 }

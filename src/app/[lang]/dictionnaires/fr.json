@@ -58,6 +58,19 @@
     "ajouterWallet": "Ajouter à Google Wallet",
     "walletAide": "Android : votre carte et vos offres dans Google Wallet. Elle peut s'afficher quand vous passez près du commerce, si vous l'autorisez."
   },
+  "apple": {
+    "bouton": "Mettre dans Apple Wallet",
+    "titre": "Ma carte dans Apple Wallet",
+    "carte": "Carte de fidélité",
+    "codeDe": "Code de la carte {nom}",
+    "etape1": "Faites une capture d'écran de cette page : bouton latéral + volume haut.",
+    "etape2": "Ouvrez la capture et touchez « Ajouter la carte à Cartes ». Si le bouton ne s'affiche pas, touchez « Infos » dans l'app Photos.",
+    "etape3": "Écrivez « {nom} » comme nom, puis validez. À la caisse, ouvrez la carte et montrez le code.",
+    "limites": "Cette carte sert à gagner des points. Votre solde et vos récompenses restent ici, dans « Mes cartes ».",
+    "compatibilite": "Il faut iOS 27 et un iPhone 15 Pro ou plus récent avec Apple Intelligence. Sur un autre iPhone avec iOS 27, affichez cette page sur un deuxième écran, puis dans l'app Cartes : « Ajouter une carte », « Créer une carte », « Créer une carte manuellement », et scannez le code.",
+    "introuvable": "Carte introuvable. Revenez à « Mes cartes ».",
+    "retour": "Retour à mes cartes"
+  },
   "commercant": {
     "connexion": "Connexion employé",
     "commerce": "Identifiant du commerce",
