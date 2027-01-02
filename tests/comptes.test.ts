@@ -5,7 +5,7 @@ import { schema as s } from "../src/db";
 import type { Canal, EnvoyeurCode } from "../src/lib/envoi-code";
 import { peut } from "../src/lib/droits";
 import {
-  ErreurCompte, LIMITES, connecterEmploye, creerEmploye, demanderCode, lireSession,
+  ErreurCompte, LIMITES, ajouterServeur, listerEquipe, retirerServeur, connecterEmploye, creerEmploye, demanderCode, lireSession,
   revoquerSession, revoquerSessionsEmployes, verifierCode,
 } from "../src/services/comptes";
 import { db, pool } from "./outils";
@@ -158,6 +158,26 @@ describe("connexion des employés par PIN", () => {
     const { b } = await commerce();
     await creerEmploye(db, { boutiqueId: b.id, nom: "A", pin: "2468", role: "serveur" });
     expect((await erreur(creerEmploye(db, { boutiqueId: b.id, nom: "B", pin: "2468", role: "serveur" }))).code).toBe("pin_deja_utilise");
+  });
+
+  it("le patron ajoute et retire un serveur ; un serveur ou un autre patron ne peut pas", async () => {
+    const { c, b } = await commerce();
+    const gerant = async (x: { c: { id: string }; b: { id: string } }, pin: string) => {
+      const e = await creerEmploye(db, { boutiqueId: x.b.id, nom: "Patron", pin, role: "patron" });
+      return { id: e.id, role: e.role, boutiqueId: x.b.id, commercantId: x.c.id };
+    };
+    const patron = await gerant({ c, b }, "1234");
+    const sv = await ajouterServeur(db, { patron, nom: " Karim ", pin: "5678" });
+    expect(await listerEquipe(db, patron)).toMatchObject([{ role: "patron" }, { nom: "Karim", role: "serveur" }]);
+    expect((await erreur(ajouterServeur(db, { patron, nom: "Ali", pin: "5678" }))).code).toBe("pin_deja_utilise");
+    expect((await erreur(ajouterServeur(db, { patron: { ...patron, role: "serveur" }, nom: "Ali", pin: "4444" }))).code).toBe("interdit");
+    const autre = await gerant(await commerce(), "1234");
+    expect((await erreur(retirerServeur(db, { patron: autre, employeId: sv.id }, { maintenant: horloge }))).code).toBe("employe_introuvable");
+    expect((await erreur(retirerServeur(db, { patron, employeId: patron.id }, { maintenant: horloge }))).code).toBe("employe_introuvable");
+    const { jeton } = await connecterEmploye(db, { commerceSlug: c.slug, pin: "5678" }, { maintenant: horloge });
+    await retirerServeur(db, { patron, employeId: sv.id }, { maintenant: horloge });
+    expect(await lireSession(db, jeton, horloge)).toBeNull();
+    expect((await erreur(connecterEmploye(db, { commerceSlug: c.slug, pin: "5678" }, { maintenant: horloge }))).code).toBe("pin_incorrect");
   });
 
   it("le PIN d'un autre commerce ne marche pas", async () => {

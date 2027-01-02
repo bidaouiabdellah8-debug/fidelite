@@ -85,6 +85,8 @@
     "affiche": "Imprimer l'affiche du comptoir (QR d'inscription)"
   },
   "erreurs": {
+    "employe_introuvable": "Cet employé n'existe plus.",
+    "pin_deja_utilise": "Ce PIN est déjà pris par un autre employé.",
     "telephone_invalide": "Numéro marocain invalide.",
     "trop_tot": "Attendez une minute avant de redemander un code.",
     "trop_de_codes": "Trop de codes demandés. Réessayez dans une heure.",
@@ -222,6 +224,18 @@
     "fermer": "Fermer",
     "nouveauSolde": "Nouveau solde : {n} points",
     "pointsRetires": "Les points ne sont retirés qu'au moment où le serveur scanne ce code."
+  },
+  "equipe": {
+    "titre": "Équipe",
+    "aide": "Chaque serveur a son propre PIN : vous savez qui a donné chaque point. Un serveur ne voit que la caisse.",
+    "nom": "Nom du serveur",
+    "pin": "PIN du serveur (4 à 6 chiffres)",
+    "ajouter": "Ajouter le serveur",
+    "ajoute": "{nom} peut maintenant entrer avec son PIN.",
+    "retirer": "Retirer",
+    "oui": "Oui, retirer",
+    "non": "Non",
+    "retire": "{nom} n'a plus accès à la caisse."
   },
   "catalogue": {
     "titre": "Récompenses",

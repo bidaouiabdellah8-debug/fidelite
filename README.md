@@ -114,6 +114,10 @@ Le plan complet est dans le document d'étude « Système de fidélité à point
 
 Les choix s'appuient sur des systèmes existants : voir [docs/references.md](docs/references.md).
 
+## Équipe du commerce
+
+Le patron ajoute un serveur avec son PIN ou le retire (ses appareils sont alors déconnectés, l'historique reste). API : `GET/POST /api/employes`, `POST /api/employes/{id}/retirer`.
+
 ## Essayer avec de faux clients
 
 Dans le navigateur, sans rien installer : **Code > Codespaces > Create codespace** sur GitHub. Après quelques minutes, le port 3000 « Welfa » s'ouvre ; aller sur `/fr/essai`. Le client et la caisse sont côte à côte, et le bouton « Montrer à la caisse » remplace la caméra.
@@ -121,6 +125,7 @@ Dans le navigateur, sans rien installer : **Code > Codespaces > Create codespace
 En local, avec une base vide : `DATABASE_URL=… npm run essai`, puis http://localhost:3000/fr/essai
 
 - 2 commerces, 41 faux clients, 60 jours d'achats et de récompenses, 2 offres et un cas suspect dans la console `/fr/admin` (abdo / `essai-welfa-2027`)
+- Un commerce créé dans la console pendant l'essai apparaît sur la page d'essai : ouvrir sa caisse, inscrire son premier client
 - Un seul changement de règle : 1 minute entre deux achats au lieu de 10
 - `MODE_ESSAI=1` affiche les codes de connexion à l'écran : **jamais sur un serveur avec de vrais clients**. Il reste éteint si un vrai fournisseur de codes est configuré, et le script des faux clients refuse une base qui contient d'autres numéros que `06 00 00 00 xx`
 
