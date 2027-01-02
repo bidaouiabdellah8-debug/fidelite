@@ -3,7 +3,7 @@ name: Essai
 on:
   workflow_dispatch:
   pull_request:
-    paths: [".devcontainer/**", "scripts/**", "drizzle/**", "package-lock.json", ".github/workflows/essai.yml", "src/app/[[]lang[]]/essai/**"]
+    paths: [".devcontainer/**", "scripts/**", "drizzle/**", "package-lock.json", ".github/workflows/essai.yml", "src/app/*/essai/**"]
 permissions:
   contents: read
 jobs:
