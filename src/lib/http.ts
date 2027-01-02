@@ -15,7 +15,7 @@ export const COOKIE_ADMIN = "fid_admin";
 
 const STATUTS: Record<ErreurCompte["code"], number> = {
   telephone_invalide: 400, pin_invalide: 400, code_incorrect: 400, code_expire: 400,
-  pin_incorrect: 401, compte_bloque: 403, commerce_introuvable: 404, pin_deja_utilise: 409,
+  pin_incorrect: 401, compte_bloque: 403, commerce_introuvable: 404, employe_introuvable: 404, interdit: 403, pin_deja_utilise: 409,
   trop_tot: 429, trop_de_codes: 429, bloque: 429,
 };
 

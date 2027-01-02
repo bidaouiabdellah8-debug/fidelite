@@ -14,7 +14,7 @@ import { normaliserTelephoneMaroc } from "@/lib/telephone";
 import { PIN_REGEX, hacherPin, verifierPin } from "@/lib/pin";
 import type { Canal, EnvoyeurCode } from "@/lib/envoi-code";
 import { egalConstant, hmac, jetonAleatoire, sha256 } from "@/lib/secret";
-import type { Role } from "@/lib/droits";
+import { peut, type Role } from "@/lib/droits";
 
 export const LIMITES = {
   codeValiditeMin: 10,
@@ -31,7 +31,7 @@ export class ErreurCompte extends Error {
   constructor(
     public code:
       | "telephone_invalide" | "trop_tot" | "trop_de_codes" | "bloque" | "compte_bloque"
-      | "code_expire" | "code_incorrect" | "commerce_introuvable" | "pin_invalide"
+      | "code_expire" | "code_incorrect" | "commerce_introuvable" | "employe_introuvable" | "interdit" | "pin_invalide"
       | "pin_incorrect" | "pin_deja_utilise",
     public details: Record<string, unknown> = {},
   ) {
@@ -220,6 +220,34 @@ async function employesActifs(db: Db, commercantId: string) {
     .innerJoin(s.boutiques, eq(s.employes.boutiqueId, s.boutiques.id))
     .where(and(eq(s.boutiques.commercantId, commercantId), eq(s.employes.actif, true), eq(s.boutiques.active, true)))
     .then((r) => r.map((x) => x.employe));
+}
+
+type Gerant = { id: string; role: Role; boutiqueId: string; commercantId: string };
+
+/** L'équipe du commerce, patron en premier (jamais les PIN). */
+export async function listerEquipe(db: Db, patron: Gerant) {
+  if (!peut(patron.role, "gererEmployes")) throw new ErreurCompte("interdit");
+  return (await employesActifs(db, patron.commercantId))
+    .sort((a, b) => a.role.localeCompare(b.role) || a.creeLe.getTime() - b.creeLe.getTime())
+    .map((e) => ({ id: e.id, nom: e.nom, role: e.role }));
+}
+
+/** Le patron ajoute un serveur à sa boutique (jamais un autre patron). */
+export async function ajouterServeur(db: Db, p: { patron: Gerant; nom: string; pin: string }) {
+  if (!peut(p.patron.role, "gererEmployes")) throw new ErreurCompte("interdit");
+  const e = await creerEmploye(db, { boutiqueId: p.patron.boutiqueId, nom: p.nom, pin: p.pin, role: "serveur" });
+  await db.insert(s.journal).values({ acteur: `employe:${p.patron.id}`, action: "employe.ajoute", cible: `employe:${e.id}` });
+  return { id: e.id, nom: e.nom, role: e.role };
+}
+
+/** Le patron retire un serveur : son PIN ne marche plus et ses appareils sont déconnectés. L'historique reste. */
+export async function retirerServeur(db: Db, p: { patron: Gerant; employeId: string }, ctx: { maintenant: Date }) {
+  if (!peut(p.patron.role, "gererEmployes")) throw new ErreurCompte("interdit");
+  const cible = (await employesActifs(db, p.patron.commercantId)).find((e) => e.id === p.employeId && e.role === "serveur");
+  if (!cible) throw new ErreurCompte("employe_introuvable");
+  await db.update(s.employes).set({ actif: false }).where(eq(s.employes.id, cible.id));
+  await revoquerSessionsEmployes(db, [cible.id], ctx.maintenant);
+  await db.insert(s.journal).values({ acteur: `employe:${p.patron.id}`, action: "employe.retire", cible: `employe:${cible.id}` });
 }
 
 export async function connecterEmploye(
