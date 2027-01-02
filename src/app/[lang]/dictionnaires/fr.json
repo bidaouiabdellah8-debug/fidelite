@@ -4,6 +4,7 @@
     "slogan": "Vos clients reviennent, vos points les récompensent."
   },
   "accueil": {
+    "essai": "Essayer avec de faux clients",
     "titre": "Plateforme de fidélité pour cafés et commerces de quartier",
     "client": "Mes cartes",
     "clientDesc": "Ma carte, mon QR, mes récompenses",
@@ -27,6 +28,7 @@
     "code": "ar"
   },
   "inscription": {
+    "codeEssai": "Code de l'essai : {code} (aucun SMS envoyé)",
     "titre": "Inscription en 30 secondes",
     "telephone": "Numéro de téléphone",
     "telephoneAide": "Ex. 06 12 34 56 78",
@@ -207,6 +209,7 @@
     "gpsRefuse": "Position refusée ou indisponible : autorisez la localisation, ou saisissez les coordonnées."
   },
   "echange": {
+    "montrerEssai": "Montrer à la caisse (essai)",
     "utiliser": "Utiliser",
     "montrer": "Montrez ce code au serveur",
     "valable": "Valable encore {s} s",

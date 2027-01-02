@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/db";
+import { modeEssai } from "@/lib/essai";
 import { configWallet } from "@/lib/google-wallet";
 import { sessionClient } from "@/lib/http";
 import { cartesDuClient } from "@/services/cartes";
@@ -39,7 +40,7 @@ async function Cartes({ d, lang }: { d: Dictionnaire; lang: Langue }) {
                   {c.disponibles.map((r) => (
                     <li key={r.id} className="flex items-center justify-between gap-2 rounded-xl bg-white/15 px-3 py-2 text-sm">
                       <span>{nom(r)} · {t(d.commerce.points, { n: r.prixPoints })}</span>
-                      <BoutonEchange recompenseId={r.id} nom={nom(r)} d={{ echange: d.echange, erreurs: d.erreurs }} />
+                      <BoutonEchange recompenseId={r.id} nom={nom(r)} essai={modeEssai()} d={{ echange: d.echange, erreurs: d.erreurs }} />
                     </li>
                   ))}
                 </ul>

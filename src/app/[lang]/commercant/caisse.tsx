@@ -5,6 +5,7 @@
  * Sans réseau, le gain est gardé sur le téléphone et envoyé au retour du réseau.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ecouterClient } from "@/lib/essai";
 import { envoyerFile, garder, operationsEnAttente, operationsRefusees, oublierRefus, type OperationRefusee } from "@/lib/file-hors-connexion";
 import { messageErreur, t } from "@/lib/texte";
 import type { Dictionnaire } from "../dictionnaires";
@@ -62,7 +63,7 @@ function Scanner({ onLu, texte }: { onLu: (qr: string) => void; texte: string })
   );
 }
 
-export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" | "ar" }) {
+export function Caisse({ d, patron, essai, lang }: { d: D; patron: boolean; essai: boolean; lang: "fr" | "ar" }) {
   const c = d.caisse;
   const [mode, setMode] = useState<"scanner" | "numero">("scanner");
   const [qr, setQr] = useState<string | null>(null);
@@ -137,6 +138,12 @@ export function Caisse({ d, patron, lang }: { d: D; patron: boolean; lang: "fr" 
     cle.current = nouvelleCle();
     qrLuLe.current = null;
   }
+
+  // Mode essai : le QR arrive de l'écran du client ouvert à côté, sans caméra.
+  useEffect(() => {
+    if (!essai) return;
+    return ecouterClient((contenu) => { recommencer(); setMode("scanner"); void qrLu(contenu); });
+  }, [essai, qrLu]);
 
   async function valider(e: React.FormEvent) {
     e.preventDefault();

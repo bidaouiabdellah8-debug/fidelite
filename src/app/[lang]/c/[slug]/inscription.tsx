@@ -22,6 +22,7 @@ export function Inscription({ slug, lang, d }: Props) {
   const [canal, setCanal] = useState<"sms" | "whatsapp">("whatsapp");
   const [accord, setAccord] = useState(false);
   const [code, setCode] = useState("");
+  const [codeEssai, setCodeEssai] = useState<string | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [attente, setAttente] = useState(false);
   const [resultat, setResultat] = useState<{ nouveauClient: boolean; bonus: number } | null>(null);
@@ -56,7 +57,10 @@ export function Inscription({ slug, lang, d }: Props) {
       onSubmit={(e) => {
         e.preventDefault();
         if (etape === "numero") {
-          envoyer(() => appeler("/api/auth/code", { telephone, canal, langue: lang }), () => setEtape("code"));
+          envoyer(() => appeler("/api/auth/code", { telephone, canal, langue: lang }), (j: { codeEssai?: string } | null) => {
+            setCodeEssai(j?.codeEssai ?? null);
+            setEtape("code");
+          });
         } else {
           envoyer(
             () => appeler("/api/auth/verifier", { telephone, code, prenom: prenom || undefined, accordMarketing: accord, langue: lang, commerceSlug: slug }),
@@ -100,6 +104,7 @@ export function Inscription({ slug, lang, d }: Props) {
         </>
       ) : (
         <>
+          {codeEssai && <p className="rounded-lg bg-amber-100 p-3 text-center text-amber-900">{t(i.codeEssai, { code: codeEssai })}</p>}
           <label className="block">
             <span className="mb-1 block text-sm">{i.code}</span>
             <input className={`${champ} text-center tracking-[0.5em]`} dir="ltr" inputMode="numeric" autoComplete="one-time-code"

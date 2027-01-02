@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { modeEssai } from "@/lib/essai";
 import { dictionnaire, langueCourante } from "./dictionnaires";
 import { Logo } from "./logo";
+
+async function LienEssai({ href, texte }: { href: string; texte: string }) {
+  await connection();
+  if (!modeEssai()) return null;
+  return <Link href={href} className="mb-4 block rounded-2xl bg-amber-300 p-4 font-semibold">{texte}</Link>;
+}
 
 export default async function Accueil() {
   const [d, lang] = await Promise.all([dictionnaire(), langueCourante()]);
@@ -19,6 +28,7 @@ export default async function Accueil() {
       </header>
       <h1 className="mb-2 text-xl font-semibold">{d.accueil.titre}</h1>
       <p className="mb-6 text-stone-600">{d.app.slogan}</p>
+      <Suspense><LienEssai href={`/${lang}/essai`} texte={d.accueil.essai} /></Suspense>
       <ul className="space-y-3">
         {espaces.map((e) => (
           <li key={e.href}>

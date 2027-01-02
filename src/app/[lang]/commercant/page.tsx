@@ -1,6 +1,7 @@
 /** Espace commerçant : connexion par PIN, puis l'écran de caisse (scanner, montant, opérations du jour). */
 import Link from "next/link";
 import { Suspense } from "react";
+import { modeEssai } from "@/lib/essai";
 import { sessionEmploye } from "@/lib/http";
 import { BoutonDeconnexion } from "../../deconnexion";
 import { dictionnaire, langueCourante, t, type Dictionnaire, type Langue } from "../dictionnaires";
@@ -23,7 +24,7 @@ async function Espace({ d, lang }: { d: Dictionnaire; lang: Langue }) {
         {t(d.commercant.connecte, { nom: employe.nom, role: d.commercant[employe.role] })}
       </p>
       <div className="mb-8">
-        <Caisse d={{ caisse: d.caisse, erreurs: d.erreurs }} patron={employe.role === "patron"} lang={lang} />
+        <Caisse d={{ caisse: d.caisse, erreurs: d.erreurs }} patron={employe.role === "patron"} essai={modeEssai()} lang={lang} />
       </div>
       {employe.role === "patron" && (
         <>
