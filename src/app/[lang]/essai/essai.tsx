@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CLIENTS_ESSAI, EMPLOYES_ESSAI } from "@/lib/essai";
 
 async function poster(url: string, corps: unknown) {
@@ -10,7 +10,7 @@ async function poster(url: string, corps: unknown) {
 
 const bouton = "w-full rounded-xl bg-white px-3 py-2 text-left text-sm ring-1 ring-stone-200 hover:bg-stone-100 disabled:opacity-50";
 
-export function Essai({ lang }: { lang: "fr" | "ar" }) {
+export function Essai({ lang, clientConnecte, caisseConnectee }: { lang: "fr" | "ar"; clientConnecte: boolean; caisseConnectee: boolean }) {
   const [client, setClient] = useState({ url: `/${lang}/moi`, n: 0 });
   const [caisse, setCaisse] = useState({ url: `/${lang}/commercant`, n: 0 });
   const [attente, setAttente] = useState(false);
@@ -32,13 +32,23 @@ export function Essai({ lang }: { lang: "fr" | "ar" }) {
     setCaisse((c) => ({ url: `/${lang}/commercant`, n: c.n + 1 }));
   });
 
+  // Première visite : Omar et Karim entrent tout seuls, pour que la caisse soit déjà ouverte.
+  const premiere = useRef(true);
+  useEffect(() => {
+    if (!premiere.current) return;
+    premiere.current = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!clientConnecte) void entrerClient(CLIENTS_ESSAI[0].telephone);
+    if (!caisseConnectee) void entrerEmploye(EMPLOYES_ESSAI[0].slug, EMPLOYES_ESSAI[0].pin);
+  });
+
   return (
     <div className="mx-auto max-w-6xl">
       <p className="mb-4 rounded-xl bg-amber-100 p-3 text-sm text-amber-900">
         <strong>Mode essai.</strong> Tous les clients et commerces sont faux. Aucun SMS n&apos;est envoyé : les codes s&apos;affichent à l&apos;écran.
       </p>
       <ol className="mb-5 list-decimal space-y-1 pl-5 text-sm">
-        <li>Choisissez un client à gauche et un employé à droite.</li>
+        <li>Omar est déjà à gauche et Karim à la caisse, à droite. Vous pouvez en choisir d&apos;autres.</li>
         <li>Chez le client, ouvrez « Afficher mon QR », puis appuyez sur « Montrer à la caisse » : cela remplace la caméra.</li>
         <li>À la caisse, tapez le montant et validez. Les points arrivent chez le client.</li>
         <li>Pour une récompense, appuyez sur « Utiliser » chez le client, puis sur « Montrer à la caisse ».</li>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { modeEssai } from "@/lib/essai";
+import { sessionClient, sessionEmploye } from "@/lib/http";
 import { langueCourante } from "../dictionnaires";
 import { Essai } from "./essai";
 
@@ -10,7 +11,8 @@ async function Contenu() {
   const lang = await langueCourante();
   await connection(); // lu à la requête, pas pendant la construction
   if (!modeEssai()) notFound();
-  return <Essai lang={lang} />;
+  const [client, employe] = await Promise.all([sessionClient(), sessionEmploye()]);
+  return <Essai lang={lang} clientConnecte={client !== null} caisseConnectee={employe !== null} />;
 }
 
 export default function Page() {

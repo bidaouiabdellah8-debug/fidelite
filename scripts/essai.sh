@@ -28,7 +28,13 @@ npm run --silent db:demo
 npm run --silent db:essai
 ADMIN_MOT_DE_PASSE='essai-welfa-2027' npm run --silent admin:creer -- abdo "Abdo"
 npm run --silent taches:nuit
-[ -f .next/BUILD_ID ] || npm run build
+# Reconstruire si le code a changé depuis la dernière construction (après un git checkout, par exemple).
+COMMIT="$(git rev-parse HEAD 2>/dev/null || echo inconnu)"
+if [ ! -f .next/BUILD_ID ] || [ "$(cat .next/commit-essai 2>/dev/null)" != "$COMMIT" ]; then
+  echo "Construction de l'application (environ une minute)…"
+  npm run build
+  echo "$COMMIT" > .next/commit-essai
+fi
 # Construction « standalone » (next.config.ts) : les fichiers statiques se copient à côté du serveur.
 cp -r .next/static .next/standalone/.next/
 cp -r public .next/standalone/

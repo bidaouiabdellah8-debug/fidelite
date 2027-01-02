@@ -1,9 +1,9 @@
 "use client";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import { montrerALaCaisse } from "@/lib/essai";
 import { t } from "@/lib/texte";
 import type { Dictionnaire } from "../../dictionnaires";
+import { BoutonEssai } from "../bouton-essai";
 
 /** Affiche le QR signé et le renouvelle 15 secondes avant qu'il expire. */
 export function QrClient({ essai, d }: { essai: boolean; d: Pick<Dictionnaire, "qr" | "echange" | "erreurs"> }) {
@@ -46,9 +46,7 @@ export function QrClient({ essai, d }: { essai: boolean; d: Pick<Dictionnaire, "
       <p className="mb-3 font-semibold">{d.qr.consigne}</p>
       <div className="mx-auto aspect-square w-full max-w-72" aria-label={d.qr.titre}
         dangerouslySetInnerHTML={svg ? { __html: svg } : undefined} />
-      {essai && contenuQr && (
-        <button className="mt-2 w-full rounded-xl bg-amber-300 px-4 py-3 font-semibold" onClick={() => montrerALaCaisse(contenuQr)}>{d.echange.montrerEssai}</button>
-      )}
+      {essai && contenuQr && <BoutonEssai contenu={contenuQr} d={d} />}
       {svg && reste > 0 && <p className="mt-2 text-sm text-stone-500">{t(d.qr.expireDans, { s: reste })}</p>}
       {erreur && <p role="alert" className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-700">{erreur}</p>}
       <p className="mt-3 text-xs text-stone-500">{d.qr.renouvele}</p>
