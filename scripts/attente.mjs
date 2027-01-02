@@ -1,5 +1,5 @@
 /**
- * Page d'attente de l'essai : répond sur le port 3000 pendant la préparation, pour
+ * Page d'attente de l'essai : répond sur le port de l'essai pendant la préparation, pour
  * ne pas montrer une erreur 502 dans Codespaces si la page s'ouvre trop tôt. Elle
  * passe seule à l'essai dès que l'application répond.
  */
@@ -19,4 +19,4 @@ createServer((req, res) => {
   const pret = req.url !== "/api/sante"; // « pas encore prêt » pour la page et pour essai.sh
   res.writeHead(pret ? 200 : 503, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", connection: "close" });
   res.end(pret ? PAGE : "");
-}).listen(3000, process.env.HOSTNAME || "0.0.0.0");
+}).listen(Number(process.env.PORT) || 3000, process.env.HOSTNAME || "0.0.0.0");
