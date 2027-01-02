@@ -12,6 +12,7 @@ import { ConnexionEmploye } from "./connexion";
 import { Equipe } from "./equipe";
 import { Offres } from "./offres";
 import { PositionBoutique } from "./position";
+import { ReglesPoints } from "./regles";
 import { Statistiques } from "./statistiques";
 
 async function Espace({ d, lang }: { d: Dictionnaire; lang: Langue }) {
@@ -34,6 +35,7 @@ async function Espace({ d, lang }: { d: Dictionnaire; lang: Langue }) {
           </Link>
           <div className="mb-8"><Statistiques d={{ stats: d.stats }} lang={lang} /></div>
           <div className="mb-8"><ApparenceCarte d={{ apparence: d.apparence, erreurs: d.erreurs, moi: d.moi }} lang={lang} /></div>
+          <div className="mb-8"><ReglesPoints d={{ regles: d.regles, erreurs: d.erreurs }} /></div>
           <div className="mb-8"><Catalogue d={{ catalogue: d.catalogue, erreurs: d.erreurs }} /></div>
           <div className="mb-8"><Offres d={{ offres: d.offres, erreurs: d.erreurs }} lang={lang} /></div>
           <div className="mb-8"><Equipe d={{ equipe: d.equipe, commercant: d.commercant, erreurs: d.erreurs }} /></div>

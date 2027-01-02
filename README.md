@@ -114,6 +114,10 @@ Le plan complet est dans le document d'étude « Système de fidélité à point
 
 Les choix s'appuient sur des systèmes existants : voir [docs/references.md](docs/references.md).
 
+## Règles de points
+
+Le patron règle les points par dirham (0,1 à 10), l'achat minimum, le bonus de bienvenue et l'attente entre deux achats (1 minute au moins). Elles valent pour la suite : les points déjà gagnés et le prix des récompenses ne bougent pas. Le plafond de points par jour suit le taux. API : `GET/PUT /api/regles`.
+
 ## Équipe du commerce
 
 Le patron ajoute un serveur avec son PIN ou le retire (ses appareils sont alors déconnectés, l'historique reste). API : `GET/POST /api/employes`, `POST /api/employes/{id}/retirer`.

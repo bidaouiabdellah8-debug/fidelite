@@ -237,6 +237,17 @@
     "non": "Non",
     "retire": "{nom} n'a plus accès à la caisse."
   },
+  "regles": {
+    "titre": "Règles de points",
+    "aide": "Elles s'appliquent aux prochains achats et aux prochaines inscriptions. Les points déjà gagnés et le prix des récompenses ne changent pas.",
+    "pointsParDirham": "Points par dirham",
+    "minimumAchatDh": "Achat minimum (DH)",
+    "bonusBienvenue": "Points de bienvenue",
+    "delaiEntreGainsMinutes": "Attente entre deux achats du même client (minutes)",
+    "exemple": "Exemple : un achat de 50 DH donne {n} points.",
+    "enregistrer": "Enregistrer les règles",
+    "enregistre": "Règles enregistrées ✓"
+  },
   "catalogue": {
     "titre": "Récompenses",
     "nom": "Nom (ex. Café offert)",
