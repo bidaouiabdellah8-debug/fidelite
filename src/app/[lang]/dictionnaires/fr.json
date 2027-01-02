@@ -210,6 +210,8 @@
   },
   "echange": {
     "montrerEssai": "Montrer à la caisse (essai)",
+    "essaiRecu": "Reçu ✓ Continuez à la caisse, à droite.",
+    "essaiSansCaisse": "Aucune caisse n'est ouverte. Choisissez Karim à droite, puis appuyez de nouveau.",
     "utiliser": "Utiliser",
     "montrer": "Montrez ce code au serveur",
     "valable": "Valable encore {s} s",

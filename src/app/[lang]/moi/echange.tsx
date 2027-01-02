@@ -6,9 +6,9 @@
 import QRCode from "qrcode";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { montrerALaCaisse } from "@/lib/essai";
 import { messageErreur, t } from "@/lib/texte";
 import type { Dictionnaire } from "../dictionnaires";
+import { BoutonEssai } from "./bouton-essai";
 
 type Etat =
   | { etape: "repos" }
@@ -71,9 +71,7 @@ export function BoutonEchange({ recompenseId, nom, essai, d }: { recompenseId: s
                 <p className="text-lg font-semibold">{etat.nom}</p>
                 <p className="mb-2 text-sm">{e.montrer}</p>
                 <div className="mx-auto aspect-square w-full max-w-64" dangerouslySetInnerHTML={{ __html: etat.svg }} />
-                {essai && (
-                  <button className="mt-2 w-full rounded-xl bg-amber-300 px-4 py-2 font-semibold" onClick={() => montrerALaCaisse(etat.contenu)}>{d.echange.montrerEssai}</button>
-                )}
+                {essai && <BoutonEssai contenu={etat.contenu} d={d} />}
                 <p className="mt-2 text-sm text-stone-500">{t(e.valable, { s: reste })}</p>
                 <p className="mt-1 text-xs text-stone-500">{e.pointsRetires}</p>
                 <button className="mt-3 w-full rounded-xl border px-4 py-2" onClick={annuler}>{e.annuler}</button>

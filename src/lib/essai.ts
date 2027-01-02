@@ -10,15 +10,25 @@ export const modeEssai = (env: Record<string, string | undefined> = process.env)
 /** Remplace la caméra : l'écran du client envoie son QR à la caisse ouverte dans le même navigateur. */
 const CANAL = "welfa-essai-scan";
 
-export function montrerALaCaisse(contenu: string) {
-  const canal = new BroadcastChannel(CANAL);
-  canal.postMessage(contenu);
-  canal.close();
+/** Rend `true` si une caisse connectée a reçu le QR, `false` si aucune n'a répondu en une seconde et demie. */
+export function montrerALaCaisse(contenu: string, attenteMs = 1500): Promise<boolean> {
+  return new Promise((fin) => {
+    const canal = new BroadcastChannel(CANAL);
+    const id = crypto.randomUUID();
+    const finir = (recu: boolean) => { clearTimeout(minuterie); canal.close(); fin(recu); };
+    const minuterie = setTimeout(() => finir(false), attenteMs);
+    canal.onmessage = (e) => { if (e.data?.recu === id) finir(true); };
+    canal.postMessage({ id, contenu });
+  });
 }
 
 export function ecouterClient(onLu: (contenu: string) => void) {
   const canal = new BroadcastChannel(CANAL);
-  canal.onmessage = (e) => { if (typeof e.data === "string") onLu(e.data); };
+  canal.onmessage = (e) => {
+    if (typeof e.data?.contenu !== "string") return;
+    canal.postMessage({ recu: e.data.id });
+    onLu(e.data.contenu);
+  };
   return () => canal.close();
 }
 

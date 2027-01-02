@@ -3,8 +3,7 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/fidelite",
-  "forwardPorts": [3000],
   "portsAttributes": { "3000": { "label": "Welfa", "onAutoForward": "openBrowser" } },
-  "postCreateCommand": "npm ci --legacy-peer-deps && npm run build",
+  "postCreateCommand": "npm ci --legacy-peer-deps && npm run build && git rev-parse HEAD > .next/commit-essai",
   "postAttachCommand": "npm run essai"
 }
