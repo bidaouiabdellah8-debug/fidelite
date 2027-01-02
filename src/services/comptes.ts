@@ -47,7 +47,8 @@ const hacherCode = (secret: string, telephone: string, code: string) => hmac(sec
 export async function demanderCode(
   db: Db,
   p: { telephone: string; canal?: Canal; langue?: "fr" | "ar"; ip?: string },
-  ctx: { maintenant: Date; secret: string; envoyeur: EnvoyeurCode },
+  /** `sansLimiteEnvoi` : mode essai seulement, aucun SMS payant ne part. */
+  ctx: { maintenant: Date; secret: string; envoyeur: EnvoyeurCode; sansLimiteEnvoi?: boolean },
 ) {
   const telephone = normaliserTelephoneMaroc(p.telephone);
   if (!telephone) throw new ErreurCompte("telephone_invalide");
@@ -62,10 +63,12 @@ export async function demanderCode(
 
   const bloqueJusqua = blocageEnCours(recents, maintenant);
   if (bloqueJusqua) throw new ErreurCompte("bloque", { jusqua: bloqueJusqua });
-  if (recents[0] && maintenant.getTime() - recents[0].creeLe.getTime() < LIMITES.delaiEntreCodesSec * 1000) {
-    throw new ErreurCompte("trop_tot", { attendreSec: LIMITES.delaiEntreCodesSec });
+  if (!ctx.sansLimiteEnvoi) {
+    if (recents[0] && maintenant.getTime() - recents[0].creeLe.getTime() < LIMITES.delaiEntreCodesSec * 1000) {
+      throw new ErreurCompte("trop_tot", { attendreSec: LIMITES.delaiEntreCodesSec });
+    }
+    if (recents.length >= LIMITES.codesParHeure) throw new ErreurCompte("trop_de_codes");
   }
-  if (recents.length >= LIMITES.codesParHeure) throw new ErreurCompte("trop_de_codes");
 
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const canal = p.canal ?? "sms";

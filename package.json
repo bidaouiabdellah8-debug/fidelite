@@ -10,6 +10,8 @@
     "db:generer": "drizzle-kit generate",
     "db:migrer": "tsx scripts/migrer.mts",
     "db:demo": "tsx scripts/demo.mts",
+    "db:essai": "tsx scripts/essai.mts",
+    "essai": "bash scripts/essai.sh",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "taches:nuit": "tsx scripts/taches-nuit.mts",

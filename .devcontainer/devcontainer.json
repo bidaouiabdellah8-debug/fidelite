@@ -1,0 +1,10 @@
+{
+  "name": "Essayer Welfa avec de faux clients",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/fidelite",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "Welfa", "onAutoForward": "openBrowser" } },
+  "postCreateCommand": "npm ci --legacy-peer-deps && npm run build",
+  "postAttachCommand": "npm run essai"
+}

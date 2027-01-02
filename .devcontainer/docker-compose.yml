@@ -1,0 +1,16 @@
+# Essai dans GitHub Codespaces : base jetable, faux clients seulement.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/typescript-node:22-bookworm
+    command: sleep infinity
+    volumes: ["..:/workspaces/fidelite:cached"]
+    environment:
+      DATABASE_URL: postgres://fidelite:essai@localhost:5432/fidelite
+    network_mode: service:db
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_DB: fidelite, POSTGRES_USER: fidelite, POSTGRES_PASSWORD: essai }
+    volumes: ["donnees-essai:/var/lib/postgresql/data"]
+volumes:
+  donnees-essai:

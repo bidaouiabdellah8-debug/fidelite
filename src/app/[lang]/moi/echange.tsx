@@ -6,15 +6,16 @@
 import QRCode from "qrcode";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { montrerALaCaisse } from "@/lib/essai";
 import { messageErreur, t } from "@/lib/texte";
 import type { Dictionnaire } from "../dictionnaires";
 
 type Etat =
   | { etape: "repos" }
-  | { etape: "qr"; echangeId: string; svg: string; expireLe: number; nom: string }
+  | { etape: "qr"; echangeId: string; contenu: string; svg: string; expireLe: number; nom: string }
   | { etape: "fin"; texte: string; ok: boolean };
 
-export function BoutonEchange({ recompenseId, nom, d }: { recompenseId: string; nom: string; d: Pick<Dictionnaire, "echange" | "erreurs"> }) {
+export function BoutonEchange({ recompenseId, nom, essai, d }: { recompenseId: string; nom: string; essai: boolean; d: Pick<Dictionnaire, "echange" | "erreurs"> }) {
   const router = useRouter();
   const e = d.echange;
   const [etat, setEtat] = useState<Etat>({ etape: "repos" });
@@ -28,7 +29,7 @@ export function BoutonEchange({ recompenseId, nom, d }: { recompenseId: string; 
       const j = await r.json().catch(() => null);
       if (!r.ok) return setEtat({ etape: "fin", ok: false, texte: messageErreur(d.erreurs, j) });
       const svg = await QRCode.toString(j.qr, { type: "svg", errorCorrectionLevel: "M", margin: 1 });
-      setEtat({ etape: "qr", echangeId: j.echangeId, svg, expireLe: new Date(j.expireLe).getTime(), nom });
+      setEtat({ etape: "qr", echangeId: j.echangeId, contenu: j.qr, svg, expireLe: new Date(j.expireLe).getTime(), nom });
     } catch {
       setEtat({ etape: "fin", ok: false, texte: d.erreurs.reseau });
     } finally {
@@ -70,6 +71,9 @@ export function BoutonEchange({ recompenseId, nom, d }: { recompenseId: string; 
                 <p className="text-lg font-semibold">{etat.nom}</p>
                 <p className="mb-2 text-sm">{e.montrer}</p>
                 <div className="mx-auto aspect-square w-full max-w-64" dangerouslySetInnerHTML={{ __html: etat.svg }} />
+                {essai && (
+                  <button className="mt-2 w-full rounded-xl bg-amber-300 px-4 py-2 font-semibold" onClick={() => montrerALaCaisse(etat.contenu)}>{d.echange.montrerEssai}</button>
+                )}
                 <p className="mt-2 text-sm text-stone-500">{t(e.valable, { s: reste })}</p>
                 <p className="mt-1 text-xs text-stone-500">{e.pointsRetires}</p>
                 <button className="mt-3 w-full rounded-xl border px-4 py-2" onClick={annuler}>{e.annuler}</button>
