@@ -22,7 +22,8 @@ jobs:
           for i in $(seq 90); do curl -sf -o /dev/null localhost:3000/api/sante && break; sleep 1; done
           cat /tmp/essai.log
           poster() { curl -sSf -b /tmp/c -c /tmp/c -H 'content-type: application/json' -d "$2" "localhost:3000$1"; }
-          curl -sSf localhost:3000/fr/essai | grep -q 'Mode essai'
+          curl -sSf -o /tmp/page localhost:3000/fr/essai
+          grep -q 'Mode essai' /tmp/page
           code=$(poster /api/auth/code '{"telephone":"0600000002"}' | sed -E 's/.*"codeEssai":"([0-9]{6})".*/\1/')
           poster /api/auth/verifier "{\"telephone\":\"0600000002\",\"code\":\"$code\"}"; echo
           poster /api/employes/connexion '{"commerceSlug":"cafe-atlas","pin":"5678"}'; echo
